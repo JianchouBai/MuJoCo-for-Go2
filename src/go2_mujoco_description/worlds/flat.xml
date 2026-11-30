@@ -1,0 +1,25 @@
+<mujoco model="go2_flat">
+  <!-- The loader resolves this include inside the verified asset directory. -->
+  <include file="models/unitree_go2/go2_mjx.xml"/>
+  <statistic center="1 0 0.5" extent="3"/>
+  <visual><global azimuth="120" elevation="-22"/></visual>
+  <asset>
+    <texture name="floor_tiles" type="2d" builtin="checker" rgb1=".16 .21 .24"
+             rgb2=".23 .29 .32" width="128" height="128"/>
+    <material name="floor_mat" texture="floor_tiles" texrepeat="2 2" texuniform="true"/>
+  </asset>
+  <worldbody>
+    <light pos="0 -3 5" dir="0 .4 -1" directional="true"/>
+    <!-- Group 1 is visible environmental geometry. The wall front is x = 5 m. -->
+    <geom name="ground" group="1" type="plane" size="0 0 .1" material="floor_mat"/>
+    <geom name="front_wall" group="1" type="box" pos="5.05 0 1.25"
+          size=".05 4 1.25" rgba=".73 .79 .79 1"/>
+    <geom name="side_box" group="1" type="box" pos="1.8 1.5 .4"
+          size=".35 .4 .4" rgba=".77 .34 .14 1"/>
+  </worldbody>
+  <keyframe>
+    <!-- Same initial free joint, joint targets and servo commands as upstream scene_go2.xml. -->
+    <key name="home" qpos="0 0 .278 1 0 0 0 .1 .9 -1.8 -.1 .9 -1.8 .1 .9 -1.8 -.1 .9 -1.8"
+         ctrl=".1 .9 -1.8 -.1 .9 -1.8 .1 .9 -1.8 -.1 .9 -1.8"/>
+  </keyframe>
+</mujoco>

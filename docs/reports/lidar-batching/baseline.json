@@ -1,0 +1,2234 @@
+{
+  "title": "MID360 baseline: real ROS 2 DDS subscriber on local WSL2 / RTX 5060 Ti",
+  "simulator_git_revision": "e76fbd193223fc446e0a52c15d2a0153916e3d88",
+  "simulator_worktree_change": "scripts/env.sh selects Windows libcuda.so for WSL",
+  "host": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13400",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "os": "Ubuntu 22.04.5 LTS",
+    "mujoco": "3.9.0",
+    "warp": "1.11.0",
+    "ros": "Humble"
+  },
+  "configuration": {
+    "point_rate_per_sim_second": 200000,
+    "scan_hz": 10,
+    "physics_step_ms": 4,
+    "controller": "default",
+    "motion": "standing",
+    "gui": false,
+    "rviz": false,
+    "warmup_s": 8,
+    "measured_wall_s": 20,
+    "runs_per_case": 1
+  },
+  "case_keys": {
+    "A": "CPU timed",
+    "B": "GPU timed",
+    "C": "CPU snapshot",
+    "D": "GPU snapshot"
+  },
+  "measurement": "ROS_LOCALHOST_ONLY=1, one fresh simulator and DDS observer per case in serial, domains 135 through 146. All enabled sensor topics use best-effort subscriptions. C and D publish PointCloud2 only for LiDAR. Receiver CLOCK_MONOTONIC_RAW sets all wall windows and arrival timestamps. RTF is the /clock simulation-time difference divided by the corresponding receiver wall-time difference.",
+  "resources": "CPU is launch-tree user+system seconds per CLOCK_MONOTONIC_RAW wall second, with 100% equalling one core. RSS is summed across the launch tree and excludes the observer. GPU utilization, memory utilization and VRAM are whole-device nvidia-smi samples, including WSLg and Windows. utilization.memory is not EMC. Jetson EMC frequency is unavailable on this machine.",
+  "shutdown": "This initial baseline signalled the launch process group after observation; launch and the simulator could both receive SIGINT. Stop log excerpts are retained for each case. The benchmark driver now signals only the launch leader.",
+  "reproduce": "Source scripts/env.sh and install/setup.bash from the baseline workspace. Run python /path/to/tools/lidar_benchmark.py .runtime/lidar-baseline-new --seconds 20 --warmup 8 --domain 135.",
+  "raw_files": ".runtime/lidar-baseline/<case>/{report.json,cloud.csv,process.csv,gpu.csv,launch.log}",
+  "cases": {
+    "01-flat-A": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10466079968475,
+      "end_ns": 10486079968475,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 2001,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 100.03607872705088,
+          "sim_hz": 100.0,
+          "rtf": 1.0003607872705087
+        },
+        "/livox/points": {
+          "count": 200,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.983781385268646,
+          "sim_hz": 9.998660983340674,
+          "rtf": 0.998511840925818
+        },
+        "/livox/imu": {
+          "count": 4004,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 200.17593257187116,
+          "sim_hz": 200.0,
+          "rtf": 1.0008796628593557
+        },
+        "/ground_truth/odom": {
+          "count": 1001,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 50.04566011638157,
+          "sim_hz": 50.0,
+          "rtf": 1.0009132023276315
+        },
+        "/joint_states": {
+          "count": 1001,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 50.04561456083393,
+          "sim_hz": 50.0,
+          "rtf": 1.0009122912166786
+        },
+        "/livox/lidar": {
+          "count": 200,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.983723635194778,
+          "sim_hz": 9.998660983340674,
+          "rtf": 0.9985060651450446
+        }
+      },
+      "points_per_scan": {
+        "count": 200,
+        "min": 4712,
+        "mean": 4816.73,
+        "median": 4814.5,
+        "p95": 4891.25,
+        "max": 4898
+      },
+      "returns_per_sim_s": 48160.43479604364,
+      "cloud_interval_ms": {
+        "count": 199,
+        "min": 95.926255,
+        "mean": 100.16244961809046,
+        "median": 99.962072,
+        "p95": 102.26187929999999,
+        "max": 122.550334
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 31.992393840357057,
+        "mean": 37.94743881107159,
+        "median": 37.975651153446506,
+        "p95": 43.07627727756716,
+        "max": 43.220178283034365
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 362.84375,
+        "mean": 362.89825148809524,
+        "median": 362.8984375,
+        "p95": 362.91015625,
+        "max": 362.91015625
+      },
+      "first_tree_rss_MiB": 362.84375,
+      "last_tree_rss_MiB": 362.91015625,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 20,
+          "min": 2.0,
+          "mean": 2.5,
+          "median": 2.5,
+          "p95": 3.0,
+          "max": 3.0
+        },
+        "utilization.memory": {
+          "count": 20,
+          "min": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "memory.used": {
+          "count": 20,
+          "min": 1154.0,
+          "mean": 1162.75,
+          "median": 1160.0,
+          "p95": 1190.05,
+          "max": 1191.0
+        },
+        "temperature.gpu": {
+          "count": 20,
+          "min": 45.0,
+          "mean": 45.4,
+          "median": 45.0,
+          "p95": 46.0,
+          "max": 46.0
+        },
+        "power.draw": {
+          "count": 20,
+          "min": 28.55,
+          "mean": 28.824,
+          "median": 28.735,
+          "p95": 29.3015,
+          "max": 29.33
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857647904945554,
+        0.00133246347430913,
+        0.27563892027167397,
+        0.005666254085130257,
+        -0.004294641152346129,
+        -0.003312633297119858,
+        0.9999692375681636
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.0048574843370015825,
+        0.0013321594304337718,
+        0.27563875094120927,
+        0.005666519433387616,
+        -0.004294311857718377,
+        -0.0033142391740449374,
+        0.999969232157608
+      ],
+      "odom_xy_path_length_m": 5.043651128335621e-07,
+      "case": "A",
+      "world": "flat",
+      "mode": "timed",
+      "backend": "cpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=flat",
+        "lidar_backend:=cpu",
+        "sensor_mode:=timed",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 135,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        100,
+        100
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 43903, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_t8k41nnj']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "02-flat-B": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10496844362899,
+      "end_ns": 10516844362899,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1949,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 97.43786804841882,
+          "sim_hz": 100.0,
+          "rtf": 0.9743786804841882
+        },
+        "/livox/points": {
+          "count": 195,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.740925374344567,
+          "sim_hz": 10.001322339783584,
+          "rtf": 0.973963746333502
+        },
+        "/livox/imu": {
+          "count": 3897,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 194.85956350221397,
+          "sim_hz": 200.0,
+          "rtf": 0.9742978175110699
+        },
+        "/ground_truth/odom": {
+          "count": 975,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 48.71379349330436,
+          "sim_hz": 50.0,
+          "rtf": 0.974275869866087
+        },
+        "/joint_states": {
+          "count": 975,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 48.71484001632863,
+          "sim_hz": 50.0,
+          "rtf": 0.9742968003265725
+        },
+        "/livox/lidar": {
+          "count": 195,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.740982638157185,
+          "sim_hz": 10.001322339783584,
+          "rtf": 0.9739694719576418
+        }
+      },
+      "points_per_scan": {
+        "count": 195,
+        "min": 4712,
+        "mean": 4816.538461538462,
+        "median": 4814.0,
+        "p95": 4892.5,
+        "max": 4898
+      },
+      "returns_per_sim_s": 48169.41002766603,
+      "cloud_interval_ms": {
+        "count": 194,
+        "min": 57.152425,
+        "mean": 102.65965106701033,
+        "median": 100.1023825,
+        "p95": 116.74329959999999,
+        "max": 205.93582
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 55.53795085159326,
+        "mean": 71.48765687560196,
+        "median": 70.11012799316035,
+        "p95": 86.74075061976949,
+        "max": 86.74614815394976
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 625.390625,
+        "mean": 625.3932291666666,
+        "median": 625.39453125,
+        "p95": 625.39453125,
+        "max": 625.39453125
+      },
+      "first_tree_rss_MiB": 625.390625,
+      "last_tree_rss_MiB": 625.39453125,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 20,
+          "min": 5.0,
+          "mean": 8.45,
+          "median": 7.0,
+          "p95": 14.05,
+          "max": 15.0
+        },
+        "utilization.memory": {
+          "count": 20,
+          "min": 1.0,
+          "mean": 1.2,
+          "median": 1.0,
+          "p95": 2.0,
+          "max": 2.0
+        },
+        "memory.used": {
+          "count": 20,
+          "min": 1323.0,
+          "mean": 1358.05,
+          "median": 1353.5,
+          "p95": 1417.05,
+          "max": 1418.0
+        },
+        "temperature.gpu": {
+          "count": 20,
+          "min": 46.0,
+          "mean": 46.05,
+          "median": 46.0,
+          "p95": 46.05,
+          "max": 47.0
+        },
+        "power.draw": {
+          "count": 20,
+          "min": 30.51,
+          "mean": 31.5945,
+          "median": 31.365000000000002,
+          "p95": 33.2145,
+          "max": 33.68
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857651294919675,
+        0.0013324808070251848,
+        0.2756389257134506,
+        0.005666237287597415,
+        -0.004294653381860671,
+        -0.0033125543213329764,
+        0.999969237872446
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.00485748502827826,
+        0.0013321606387329814,
+        0.27563875125262693,
+        0.00566651922182416,
+        -0.004294314072231485,
+        -0.003314239435180401,
+        0.9999692321484323
+      ],
+      "odom_xy_path_length_m": 5.164634223591541e-07,
+      "case": "B",
+      "world": "flat",
+      "mode": "timed",
+      "backend": "gpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=flat",
+        "lidar_backend:=gpu",
+        "sensor_mode:=timed",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 136,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        99,
+        96
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 44230, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_cfdgo_7_']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "03-flat-C": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10527118473147,
+      "end_ns": 10547118473147,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1994,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 99.6905287109174,
+          "sim_hz": 99.98996588400561,
+          "rtf": 0.9970053277802338
+        },
+        "/livox/points": {
+          "count": 199,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.948059021902306,
+          "sim_hz": 10.0,
+          "rtf": 0.9948059021902306
+        },
+        "/livox/imu": {
+          "count": 3990,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 199.49053738487856,
+          "sim_hz": 200.0,
+          "rtf": 0.9974526869243928
+        },
+        "/ground_truth/odom": {
+          "count": 997,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.850019175245315,
+          "sim_hz": 50.0,
+          "rtf": 0.9970003835049063
+        },
+        "/joint_states": {
+          "count": 997,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.850723941625155,
+          "sim_hz": 50.0,
+          "rtf": 0.9970144788325032
+        }
+      },
+      "points_per_scan": {
+        "count": 199,
+        "min": 4712,
+        "mean": 4816.502512562814,
+        "median": 4814.0,
+        "p95": 4891.5,
+        "max": 4898
+      },
+      "returns_per_sim_s": 48164.59595959596,
+      "cloud_interval_ms": {
+        "count": 198,
+        "min": 98.02459,
+        "mean": 100.52212173232323,
+        "median": 100.0862925,
+        "p95": 104.64145625,
+        "max": 109.724855
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 25.982396952047186,
+        "mean": 30.996892271273747,
+        "median": 31.503055388009084,
+        "p95": 36.376623235431964,
+        "max": 42.95370402531074
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 366.04296875,
+        "mean": 366.05059523809524,
+        "median": 366.046875,
+        "p95": 366.05859375,
+        "max": 366.05859375
+      },
+      "first_tree_rss_MiB": 366.04296875,
+      "last_tree_rss_MiB": 366.05859375,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 20,
+          "min": 2.0,
+          "mean": 2.4,
+          "median": 2.0,
+          "p95": 3.0500000000000007,
+          "max": 4.0
+        },
+        "utilization.memory": {
+          "count": 20,
+          "min": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "memory.used": {
+          "count": 20,
+          "min": 1153.0,
+          "mean": 1161.0,
+          "median": 1160.0,
+          "p95": 1167.0,
+          "max": 1167.0
+        },
+        "temperature.gpu": {
+          "count": 20,
+          "min": 46.0,
+          "mean": 46.0,
+          "median": 46.0,
+          "p95": 46.0,
+          "max": 46.0
+        },
+        "power.draw": {
+          "count": 20,
+          "min": 28.71,
+          "mean": 28.977000000000004,
+          "median": 29.005000000000003,
+          "p95": 29.2455,
+          "max": 29.35
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857649583627058,
+        0.0013324719914996703,
+        0.27563892273082186,
+        0.005666246073164175,
+        -0.004294647699615825,
+        -0.0033125938579456823,
+        0.9999692377160954
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857483699254983,
+        0.0013321594386174454,
+        0.27563875138496086,
+        0.00566652122982577,
+        -0.0042943107829683915,
+        -0.003314238770913285,
+        0.9999692321533801
+      ],
+      "odom_xy_path_length_m": 5.122697770683125e-07,
+      "case": "C",
+      "world": "flat",
+      "mode": "snapshot",
+      "backend": "cpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=flat",
+        "lidar_backend:=cpu",
+        "sensor_mode:=snapshot",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 137,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        99,
+        100
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 44498, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_qvdl6mn3']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "04-flat-D": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10557573266238,
+      "end_ns": 10577573266238,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 2002,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 100.10876311315344,
+          "sim_hz": 100.00999600159936,
+          "rtf": 1.0009875723977881
+        },
+        "/livox/points": {
+          "count": 200,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.992054769948911,
+          "sim_hz": 10.0,
+          "rtf": 0.9992054769948912
+        },
+        "/livox/imu": {
+          "count": 4006,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 200.293772431365,
+          "sim_hz": 200.0,
+          "rtf": 1.0014688621568248
+        },
+        "/ground_truth/odom": {
+          "count": 1002,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 50.078150638642825,
+          "sim_hz": 50.0,
+          "rtf": 1.0015630127728565
+        },
+        "/joint_states": {
+          "count": 1002,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 50.079152727414666,
+          "sim_hz": 50.0,
+          "rtf": 1.0015830545482933
+        }
+      },
+      "points_per_scan": {
+        "count": 200,
+        "min": 4712,
+        "mean": 4816.73,
+        "median": 4814.5,
+        "p95": 4891.25,
+        "max": 4898
+      },
+      "returns_per_sim_s": 48164.62311557789,
+      "cloud_interval_ms": {
+        "count": 199,
+        "min": 96.517543,
+        "mean": 100.07951547738695,
+        "median": 100.020018,
+        "p95": 101.4566718,
+        "max": 115.929249
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 22.983590497826672,
+        "mean": 25.64861810411071,
+        "median": 25.00329833395591,
+        "p95": 30.264649192865384,
+        "max": 35.01770856027211
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 623.875,
+        "mean": 623.9605654761905,
+        "median": 623.97265625,
+        "p95": 624.0234375,
+        "max": 624.0234375
+      },
+      "first_tree_rss_MiB": 623.875,
+      "last_tree_rss_MiB": 624.0234375,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 20,
+          "min": 2.0,
+          "mean": 3.05,
+          "median": 3.0,
+          "p95": 5.0,
+          "max": 5.0
+        },
+        "utilization.memory": {
+          "count": 20,
+          "min": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "memory.used": {
+          "count": 20,
+          "min": 1315.0,
+          "mean": 1321.2,
+          "median": 1322.0,
+          "p95": 1324.0,
+          "max": 1324.0
+        },
+        "temperature.gpu": {
+          "count": 20,
+          "min": 46.0,
+          "mean": 46.0,
+          "median": 46.0,
+          "p95": 46.0,
+          "max": 46.0
+        },
+        "power.draw": {
+          "count": 20,
+          "min": 28.94,
+          "mean": 29.164499999999997,
+          "median": 29.020000000000003,
+          "p95": 29.811,
+          "max": 30.02
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857642154141108,
+        0.0013324388674605114,
+        0.27563891105262156,
+        0.005666278102268644,
+        -0.004294623829127815,
+        -0.0033127433677926027,
+        0.9999692371418306
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857485063773953,
+        0.0013321599750359605,
+        0.27563875116069725,
+        0.005666520346127229,
+        -0.004294313491332844,
+        -0.0033142392426010804,
+        0.9999692321451934
+      ],
+      "odom_xy_path_length_m": 4.800421922664263e-07,
+      "case": "D",
+      "world": "flat",
+      "mode": "snapshot",
+      "backend": "gpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=flat",
+        "lidar_backend:=gpu",
+        "sensor_mode:=snapshot",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 138,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        100,
+        100
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 44751, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_1j91afb2']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "05-building-A": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10587791106417,
+      "end_ns": 10607791106417,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1990,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 99.45646390931216,
+          "sim_hz": 99.98994570681681,
+          "rtf": 0.994664645592779
+        },
+        "/livox/points": {
+          "count": 199,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.945723648384309,
+          "sim_hz": 10.00003787893136,
+          "rtf": 0.9945685975188671
+        },
+        "/livox/imu": {
+          "count": 3979,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 198.90939931448256,
+          "sim_hz": 200.0,
+          "rtf": 0.9945469965724127
+        },
+        "/ground_truth/odom": {
+          "count": 995,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.732197761211324,
+          "sim_hz": 50.0,
+          "rtf": 0.9946439552242266
+        },
+        "/joint_states": {
+          "count": 995,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.732968614016286,
+          "sim_hz": 50.0,
+          "rtf": 0.9946593722803256
+        },
+        "/livox/lidar": {
+          "count": 199,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.945808053635572,
+          "sim_hz": 10.00003787893136,
+          "rtf": 0.9945770380120217
+        }
+      },
+      "points_per_scan": {
+        "count": 199,
+        "min": 12128,
+        "mean": 12154.62311557789,
+        "median": 12150.0,
+        "p95": 12194.1,
+        "max": 12199
+      },
+      "returns_per_sim_s": 121547.58161962735,
+      "cloud_interval_ms": {
+        "count": 198,
+        "min": 52.430768,
+        "mean": 100.5457255151515,
+        "median": 100.0121125,
+        "p95": 101.77766869999999,
+        "max": 146.5539
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 38.0068741132864,
+        "mean": 45.78481416850142,
+        "median": 44.03139096352608,
+        "p95": 61.17132910750494,
+        "max": 66.03391700078922
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 362.640625,
+        "mean": 362.6787574404762,
+        "median": 362.68359375,
+        "p95": 362.69140625,
+        "max": 362.69140625
+      },
+      "first_tree_rss_MiB": 362.640625,
+      "last_tree_rss_MiB": 362.69140625,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 19,
+          "min": 2.0,
+          "mean": 2.9473684210526314,
+          "median": 2.0,
+          "p95": 4.699999999999985,
+          "max": 11.0
+        },
+        "utilization.memory": {
+          "count": 19,
+          "min": 1.0,
+          "mean": 1.0526315789473684,
+          "median": 1.0,
+          "p95": 1.0999999999999979,
+          "max": 2.0
+        },
+        "memory.used": {
+          "count": 19,
+          "min": 1157.0,
+          "mean": 1185.157894736842,
+          "median": 1169.0,
+          "p95": 1273.1,
+          "max": 1274.0
+        },
+        "temperature.gpu": {
+          "count": 19,
+          "min": 46.0,
+          "mean": 46.05263157894737,
+          "median": 46.0,
+          "p95": 46.099999999999994,
+          "max": 47.0
+        },
+        "power.draw": {
+          "count": 19,
+          "min": 28.78,
+          "mean": 29.23526315789473,
+          "median": 29.03,
+          "p95": 30.274,
+          "max": 30.49
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857651294919675,
+        0.0013324808070251848,
+        0.2756389257134506,
+        0.005666237287597415,
+        -0.004294653381860671,
+        -0.0033125543213329764,
+        0.999969237872446
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857484066279707,
+        0.0013321594529261116,
+        0.27563875087116263,
+        0.005666520742071361,
+        -0.004294310535630179,
+        -0.003314239169067948,
+        0.9999692321558867
+      ],
+      "odom_xy_path_length_m": 5.208448062680324e-07,
+      "case": "A",
+      "world": "building",
+      "mode": "timed",
+      "backend": "cpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=building",
+        "lidar_backend:=cpu",
+        "sensor_mode:=timed",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 139,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        99,
+        100
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 44960, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_e6f6n7db']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "06-building-B": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10617969673160,
+      "end_ns": 10637969673160,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1996,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 99.77765388065018,
+          "sim_hz": 99.98997594226142,
+          "rtf": 0.9978765665296904
+        },
+        "/livox/points": {
+          "count": 200,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.968264306920753,
+          "sim_hz": 10.000620641532276,
+          "rtf": 0.9967645673432358
+        },
+        "/livox/imu": {
+          "count": 3991,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 199.54145957710753,
+          "sim_hz": 200.0,
+          "rtf": 0.9977072978855377
+        },
+        "/ground_truth/odom": {
+          "count": 998,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.891077414471475,
+          "sim_hz": 50.0,
+          "rtf": 0.9978215482894296
+        },
+        "/joint_states": {
+          "count": 998,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.89193457014168,
+          "sim_hz": 50.0,
+          "rtf": 0.9978386914028337
+        },
+        "/livox/lidar": {
+          "count": 200,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.968309262631626,
+          "sim_hz": 10.000620641532276,
+          "rtf": 0.9967690626353267
+        }
+      },
+      "points_per_scan": {
+        "count": 200,
+        "min": 12128,
+        "mean": 12154.72,
+        "median": 12150.0,
+        "p95": 12194.05,
+        "max": 12199
+      },
+      "returns_per_sim_s": 121555.63423157166,
+      "cloud_interval_ms": {
+        "count": 199,
+        "min": 73.390315,
+        "mean": 100.31836729145728,
+        "median": 99.99271,
+        "p95": 101.5972304,
+        "max": 121.719975
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 57.99881636015555,
+        "mean": 62.59694494851961,
+        "median": 61.572357601079894,
+        "p95": 70.19158266834488,
+        "max": 71.20887449925779
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 618.73046875,
+        "mean": 618.7330729166666,
+        "median": 618.734375,
+        "p95": 618.734375,
+        "max": 618.734375
+      },
+      "first_tree_rss_MiB": 618.73046875,
+      "last_tree_rss_MiB": 618.734375,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 19,
+          "min": 7.0,
+          "mean": 7.421052631578948,
+          "median": 7.0,
+          "p95": 8.099999999999998,
+          "max": 9.0
+        },
+        "utilization.memory": {
+          "count": 19,
+          "min": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "memory.used": {
+          "count": 19,
+          "min": 1320.0,
+          "mean": 1325.5263157894738,
+          "median": 1327.0,
+          "p95": 1328.2,
+          "max": 1330.0
+        },
+        "temperature.gpu": {
+          "count": 19,
+          "min": 47.0,
+          "mean": 47.0,
+          "median": 47.0,
+          "p95": 47.0,
+          "max": 47.0
+        },
+        "power.draw": {
+          "count": 19,
+          "min": 31.01,
+          "mean": 31.243684210526315,
+          "median": 31.23,
+          "p95": 31.52,
+          "max": 31.52
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.00485765323319845,
+        0.0013324896699600294,
+        0.275638929558351,
+        0.005666225782230022,
+        -0.004294659624814725,
+        -0.00331251492891927,
+        0.9999692380413204
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857483729108924,
+        0.0013321593875743802,
+        0.27563875117759623,
+        0.005666522277401587,
+        -0.004294311168081242,
+        -0.003314238960134159,
+        0.9999692321451629
+      ],
+      "odom_xy_path_length_m": 5.302631396946241e-07,
+      "case": "B",
+      "world": "building",
+      "mode": "timed",
+      "backend": "gpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=building",
+        "lidar_backend:=gpu",
+        "sensor_mode:=timed",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 140,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        100,
+        100
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 45226, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_yeqtrcyr']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "07-building-C": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10647288268360,
+      "end_ns": 10667288268360,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1909,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 95.42372631753193,
+          "sim_hz": 100.0,
+          "rtf": 0.9542372631753192
+        },
+        "/livox/points": {
+          "count": 190,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.520093297704133,
+          "sim_hz": 10.0,
+          "rtf": 0.9520093297704133
+        },
+        "/livox/imu": {
+          "count": 3820,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 190.95833848228733,
+          "sim_hz": 200.0,
+          "rtf": 0.9547916924114367
+        },
+        "/ground_truth/odom": {
+          "count": 955,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 47.739053080363455,
+          "sim_hz": 50.0,
+          "rtf": 0.9547810616072692
+        },
+        "/joint_states": {
+          "count": 955,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 47.73984520487002,
+          "sim_hz": 50.0,
+          "rtf": 0.9547969040974005
+        }
+      },
+      "points_per_scan": {
+        "count": 190,
+        "min": 12128,
+        "mean": 12154.873684210526,
+        "median": 12150.0,
+        "p95": 12194.55,
+        "max": 12199
+      },
+      "returns_per_sim_s": 121548.62433862434,
+      "cloud_interval_ms": {
+        "count": 189,
+        "min": 102.505471,
+        "mean": 105.0409873862434,
+        "median": 104.425477,
+        "p95": 108.9550002,
+        "max": 116.734576
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 31.103445112997928,
+        "mean": 33.59180628203541,
+        "median": 32.45234593258581,
+        "p95": 38.09491671253789,
+        "max": 39.97973706986083
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 363.8984375,
+        "mean": 363.9579613095238,
+        "median": 363.96484375,
+        "p95": 363.97265625,
+        "max": 363.97265625
+      },
+      "first_tree_rss_MiB": 363.8984375,
+      "last_tree_rss_MiB": 363.97265625,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 19,
+          "min": 2.0,
+          "mean": 2.4210526315789473,
+          "median": 2.0,
+          "p95": 3.0,
+          "max": 3.0
+        },
+        "utilization.memory": {
+          "count": 19,
+          "min": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "memory.used": {
+          "count": 19,
+          "min": 1156.0,
+          "mean": 1162.8947368421052,
+          "median": 1163.0,
+          "p95": 1168.3,
+          "max": 1171.0
+        },
+        "temperature.gpu": {
+          "count": 19,
+          "min": 47.0,
+          "mean": 47.0,
+          "median": 47.0,
+          "p95": 47.0,
+          "max": 47.0
+        },
+        "power.draw": {
+          "count": 19,
+          "min": 28.86,
+          "mean": 29.083684210526318,
+          "median": 29.05,
+          "p95": 29.315,
+          "max": 29.45
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.00485767890996697,
+        0.0013326368984414856,
+        0.275638997215863,
+        0.0056660820093911695,
+        -0.004294766382522297,
+        -0.0033118425623293504,
+        0.999969240624542
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857484440980957,
+        0.0013321613742919454,
+        0.2756387522639502,
+        0.0056665177578200205,
+        -0.0042943119114517755,
+        -0.0033142383103716413,
+        0.9999692321697343
+      ],
+      "odom_xy_path_length_m": 6.686790980178626e-07,
+      "case": "C",
+      "world": "building",
+      "mode": "snapshot",
+      "backend": "cpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=building",
+        "lidar_backend:=cpu",
+        "sensor_mode:=snapshot",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 141,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        95,
+        95
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 45437, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_28kl2l1n']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "08-building-D": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10677416600852,
+      "end_ns": 10697416600852,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1979,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 98.91379423089344,
+          "sim_hz": 100.0,
+          "rtf": 0.9891379423089344
+        },
+        "/livox/points": {
+          "count": 198,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.895477294641067,
+          "sim_hz": 10.0,
+          "rtf": 0.9895477294641066
+        },
+        "/livox/imu": {
+          "count": 3959,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 197.92654100899824,
+          "sim_hz": 200.0,
+          "rtf": 0.9896327050449912
+        },
+        "/ground_truth/odom": {
+          "count": 990,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.48640658765582,
+          "sim_hz": 50.0,
+          "rtf": 0.9897281317531165
+        },
+        "/joint_states": {
+          "count": 990,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.487194312963496,
+          "sim_hz": 50.0,
+          "rtf": 0.9897438862592699
+        }
+      },
+      "points_per_scan": {
+        "count": 198,
+        "min": 12128,
+        "mean": 12154.717171717171,
+        "median": 12150.0,
+        "p95": 12194.15,
+        "max": 12199
+      },
+      "returns_per_sim_s": 121546.44670050761,
+      "cloud_interval_ms": {
+        "count": 197,
+        "min": 60.101244,
+        "mean": 101.0562674467005,
+        "median": 100.232641,
+        "p95": 108.56332119999998,
+        "max": 129.164534
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 28.933295156016662,
+        "mean": 43.18920877033112,
+        "median": 40.97147709101786,
+        "p95": 64.07813797010279,
+        "max": 66.74752860774926
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 617.55078125,
+        "mean": 617.6424851190476,
+        "median": 617.625,
+        "p95": 617.76171875,
+        "max": 617.76171875
+      },
+      "first_tree_rss_MiB": 617.55078125,
+      "last_tree_rss_MiB": 617.76171875,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 20,
+          "min": 2.0,
+          "mean": 4.1,
+          "median": 3.0,
+          "p95": 8.100000000000001,
+          "max": 10.0
+        },
+        "utilization.memory": {
+          "count": 20,
+          "min": 1.0,
+          "mean": 1.05,
+          "median": 1.0,
+          "p95": 1.0500000000000007,
+          "max": 2.0
+        },
+        "memory.used": {
+          "count": 20,
+          "min": 1317.0,
+          "mean": 1350.7,
+          "median": 1338.5,
+          "p95": 1426.3,
+          "max": 1432.0
+        },
+        "temperature.gpu": {
+          "count": 20,
+          "min": 47.0,
+          "mean": 47.0,
+          "median": 47.0,
+          "p95": 47.0,
+          "max": 47.0
+        },
+        "power.draw": {
+          "count": 20,
+          "min": 29.01,
+          "mean": 29.8225,
+          "median": 29.685000000000002,
+          "p95": 31.0835,
+          "max": 31.34
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857642154141108,
+        0.0013324388674605114,
+        0.27563891105262156,
+        0.005666278102268644,
+        -0.004294623829127815,
+        -0.0033127433677926027,
+        0.9999692371418306
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857484066279707,
+        0.0013321594529261116,
+        0.27563875087116263,
+        0.005666520742071361,
+        -0.004294310535630179,
+        -0.003314239169067948,
+        0.9999692321558867
+      ],
+      "odom_xy_path_length_m": 4.779124746660175e-07,
+      "case": "D",
+      "world": "building",
+      "mode": "snapshot",
+      "backend": "gpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=building",
+        "lidar_backend:=gpu",
+        "sensor_mode:=snapshot",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 142,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        99,
+        99
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 45594, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_ukps32bb']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "09-factory-A": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10707246866749,
+      "end_ns": 10727246866749,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1973,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 98.61244155209273,
+          "sim_hz": 100.0,
+          "rtf": 0.9861244155209272
+        },
+        "/livox/points": {
+          "count": 197,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.839754568535996,
+          "sim_hz": 9.999122525982413,
+          "rtf": 0.9840618057202214
+        },
+        "/livox/imu": {
+          "count": 3945,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 197.21086013583303,
+          "sim_hz": 200.0,
+          "rtf": 0.9860543006791651
+        },
+        "/ground_truth/odom": {
+          "count": 986,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.27956971547605,
+          "sim_hz": 50.0,
+          "rtf": 0.985591394309521
+        },
+        "/joint_states": {
+          "count": 986,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.281080636288664,
+          "sim_hz": 50.0,
+          "rtf": 0.9856216127257733
+        },
+        "/livox/lidar": {
+          "count": 197,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.839798224523285,
+          "sim_hz": 9.999122525982413,
+          "rtf": 0.9840661717020539
+        }
+      },
+      "points_per_scan": {
+        "count": 197,
+        "min": 8276,
+        "mean": 8362.10152284264,
+        "median": 8384.0,
+        "p95": 8417.2,
+        "max": 8427
+      },
+      "returns_per_sim_s": 83610.82598873976,
+      "cloud_interval_ms": {
+        "count": 196,
+        "min": 96.859116,
+        "mean": 101.62855110204083,
+        "median": 100.1605485,
+        "p95": 110.02837725,
+        "max": 143.979493
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 60.009358639507866,
+        "mean": 69.38626243428467,
+        "median": 68.1529468215679,
+        "p95": 80.152341006922,
+        "max": 81.90825857307699
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 378.34375,
+        "mean": 378.4019717261905,
+        "median": 378.41015625,
+        "p95": 378.41796875,
+        "max": 378.41796875
+      },
+      "first_tree_rss_MiB": 378.34375,
+      "last_tree_rss_MiB": 378.41796875,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 19,
+          "min": 2.0,
+          "mean": 3.473684210526316,
+          "median": 3.0,
+          "p95": 7.199999999999996,
+          "max": 9.0
+        },
+        "utilization.memory": {
+          "count": 19,
+          "min": 1.0,
+          "mean": 1.0526315789473684,
+          "median": 1.0,
+          "p95": 1.0999999999999979,
+          "max": 2.0
+        },
+        "memory.used": {
+          "count": 19,
+          "min": 1156.0,
+          "mean": 1183.7368421052631,
+          "median": 1179.0,
+          "p95": 1257.9,
+          "max": 1266.0
+        },
+        "temperature.gpu": {
+          "count": 19,
+          "min": 47.0,
+          "mean": 47.0,
+          "median": 47.0,
+          "p95": 47.0,
+          "max": 47.0
+        },
+        "power.draw": {
+          "count": 19,
+          "min": 28.87,
+          "mean": 29.65105263157895,
+          "median": 29.5,
+          "p95": 31.502,
+          "max": 31.61
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857647904945216,
+        0.0013324634743092378,
+        0.27563892027167397,
+        0.005666254085130244,
+        -0.004294641152346141,
+        -0.003312633297119537,
+        0.9999692375681636
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857485357401019,
+        0.0013321598039018453,
+        0.2756387507541229,
+        0.005666517758254193,
+        -0.004294311319886879,
+        -0.00331423882123983,
+        0.9999692321705802
+      ],
+      "odom_xy_path_length_m": 5.017461822527028e-07,
+      "case": "A",
+      "world": "factory",
+      "mode": "timed",
+      "backend": "cpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=factory",
+        "lidar_backend:=cpu",
+        "sensor_mode:=timed",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 143,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        98,
+        99
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 45821, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_63xbjkyf']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "10-factory-B": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10737313963517,
+      "end_ns": 10757313963517,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1990,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 99.50948575558793,
+          "sim_hz": 100.01005631536604,
+          "rtf": 0.9949947977411427
+        },
+        "/livox/points": {
+          "count": 199,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.927955852405628,
+          "sim_hz": 10.001485068995093,
+          "rtf": 0.9926481701385118
+        },
+        "/livox/imu": {
+          "count": 3980,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 198.96938717914796,
+          "sim_hz": 200.0,
+          "rtf": 0.9948469358957398
+        },
+        "/ground_truth/odom": {
+          "count": 995,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.723179031722196,
+          "sim_hz": 50.0,
+          "rtf": 0.994463580634444
+        },
+        "/joint_states": {
+          "count": 995,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 49.72312157473254,
+          "sim_hz": 50.0,
+          "rtf": 0.9944624314946509
+        },
+        "/livox/lidar": {
+          "count": 199,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 9.92796999092808,
+          "sim_hz": 10.001485068995093,
+          "rtf": 0.9926495837808215
+        }
+      },
+      "points_per_scan": {
+        "count": 199,
+        "min": 8276,
+        "mean": 8362.472361809045,
+        "median": 8388.0,
+        "p95": 8417.1,
+        "max": 8427
+      },
+      "returns_per_sim_s": 83635.85300039501,
+      "cloud_interval_ms": {
+        "count": 198,
+        "min": 96.847669,
+        "mean": 100.72566950000001,
+        "median": 100.08184800000001,
+        "p95": 104.97173274999999,
+        "max": 126.439651
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 62.98719741121569,
+        "mean": 70.49846987143101,
+        "median": 68.8880513472169,
+        "p95": 79.39658704064045,
+        "max": 84.17153029976585
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 634.10546875,
+        "mean": 634.1285342261905,
+        "median": 634.109375,
+        "p95": 634.18359375,
+        "max": 634.18359375
+      },
+      "first_tree_rss_MiB": 634.10546875,
+      "last_tree_rss_MiB": 634.18359375,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 19,
+          "min": 10.0,
+          "mean": 11.31578947368421,
+          "median": 11.0,
+          "p95": 12.0,
+          "max": 12.0
+        },
+        "utilization.memory": {
+          "count": 19,
+          "min": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "memory.used": {
+          "count": 19,
+          "min": 1315.0,
+          "mean": 1323.5263157894738,
+          "median": 1324.0,
+          "p95": 1327.0,
+          "max": 1327.0
+        },
+        "temperature.gpu": {
+          "count": 19,
+          "min": 48.0,
+          "mean": 48.0,
+          "median": 48.0,
+          "p95": 48.0,
+          "max": 48.0
+        },
+        "power.draw": {
+          "count": 19,
+          "min": 31.52,
+          "mean": 31.737894736842104,
+          "median": 31.67,
+          "p95": 32.009,
+          "max": 32.27
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857655308919814,
+        0.0013324987293009591,
+        0.27563893367074405,
+        0.005666215532203902,
+        -0.004294665624510964,
+        -0.0033124746227215017,
+        0.9999692382071517
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857484415271998,
+        0.0013321596607644023,
+        0.27563875090908735,
+        0.0056665209225416156,
+        -0.004294311563318982,
+        -0.003314238708871166,
+        0.9999692321519762
+      ],
+      "odom_xy_path_length_m": 5.388008221657154e-07,
+      "case": "B",
+      "world": "factory",
+      "mode": "timed",
+      "backend": "gpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=factory",
+        "lidar_backend:=gpu",
+        "sensor_mode:=timed",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 144,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        100,
+        99
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 46043, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_bs_akh3m']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    },
+    "11-factory-C": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10766788124171,
+      "end_ns": 10786788124171,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 1558,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 77.98648749738949,
+          "sim_hz": 100.01284686536485,
+          "rtf": 0.779764699652768
+        },
+        "/livox/points": {
+          "count": 156,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 7.772254872913085,
+          "sim_hz": 10.0,
+          "rtf": 0.7772254872913086
+        },
+        "/livox/imu": {
+          "count": 3116,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 155.77622540266404,
+          "sim_hz": 200.0,
+          "rtf": 0.7788811270133201
+        },
+        "/ground_truth/odom": {
+          "count": 779,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 38.912914589310724,
+          "sim_hz": 50.0,
+          "rtf": 0.7782582917862145
+        },
+        "/joint_states": {
+          "count": 779,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 38.91380099160189,
+          "sim_hz": 50.0,
+          "rtf": 0.7782760198320378
+        }
+      },
+      "points_per_scan": {
+        "count": 156,
+        "min": 8276,
+        "mean": 8362.435897435897,
+        "median": 8388.0,
+        "p95": 8417.25,
+        "max": 8427
+      },
+      "returns_per_sim_s": 83620.90322580645,
+      "cloud_interval_ms": {
+        "count": 155,
+        "min": 122.148962,
+        "mean": 128.66279044516128,
+        "median": 126.930623,
+        "p95": 140.9039974,
+        "max": 155.069409
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 42.99562768862906,
+        "mean": 47.57351310336382,
+        "median": 45.9979653151142,
+        "p95": 55.827144132551915,
+        "max": 55.99676531246778
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 377.0390625,
+        "mean": 377.05859375,
+        "median": 377.046875,
+        "p95": 377.171875,
+        "max": 377.171875
+      },
+      "first_tree_rss_MiB": 377.0390625,
+      "last_tree_rss_MiB": 377.171875,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 19,
+          "min": 2.0,
+          "mean": 2.6315789473684212,
+          "median": 2.0,
+          "p95": 4.0,
+          "max": 4.0
+        },
+        "utilization.memory": {
+          "count": 19,
+          "min": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "memory.used": {
+          "count": 19,
+          "min": 1155.0,
+          "mean": 1162.5263157894738,
+          "median": 1161.0,
+          "p95": 1167.2,
+          "max": 1169.0
+        },
+        "temperature.gpu": {
+          "count": 19,
+          "min": 47.0,
+          "mean": 47.05263157894737,
+          "median": 47.0,
+          "p95": 47.099999999999994,
+          "max": 48.0
+        },
+        "power.draw": {
+          "count": 19,
+          "min": 28.91,
+          "mean": 29.288947368421052,
+          "median": 29.22,
+          "p95": 30.064999999999998,
+          "max": 30.11
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857716894541954,
+        0.0013349945052632877,
+        0.27563981977287455,
+        0.005663759736632085,
+        -0.004296018428716279,
+        -0.0033027335519651146,
+        0.9999692785292915
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857486312602315,
+        0.0013321607689082788,
+        0.2756387517072646,
+        0.005666518176026246,
+        -0.004294316438556075,
+        -0.003314240754598366,
+        0.9999692321398231
+      ],
+      "odom_xy_path_length_m": 2.985788112336972e-06,
+      "case": "C",
+      "world": "factory",
+      "mode": "snapshot",
+      "backend": "cpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=factory",
+        "lidar_backend:=cpu",
+        "sensor_mode:=snapshot",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 145,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        78,
+        78
+      ],
+      "stop_log": [
+        "[INFO] [go2_mujoco_sim-1]: process has finished cleanly [pid 46294]"
+      ],
+      "post_measurement_shutdown_traceback": false
+    },
+    "12-factory-D": {
+      "wall_clock": "CLOCK_MONOTONIC_RAW",
+      "start_ns": 10797317732104,
+      "end_ns": 10817317732104,
+      "seconds": 20.0,
+      "warmup_seconds": 8.0,
+      "topics": {
+        "/clock": {
+          "count": 2003,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 100.13885437118334,
+          "sim_hz": 100.0,
+          "rtf": 1.0013885437118335
+        },
+        "/livox/points": {
+          "count": 201,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 10.012620492607182,
+          "sim_hz": 10.0,
+          "rtf": 1.001262049260718
+        },
+        "/livox/imu": {
+          "count": 4007,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 200.37848032577472,
+          "sim_hz": 200.0,
+          "rtf": 1.0018924016288735
+        },
+        "/ground_truth/odom": {
+          "count": 1002,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 50.06938875243743,
+          "sim_hz": 50.0,
+          "rtf": 1.0013877750487485
+        },
+        "/joint_states": {
+          "count": 1002,
+          "rewinds": 0,
+          "duplicates": 0,
+          "wall_hz": 50.07010830320139,
+          "sim_hz": 50.0,
+          "rtf": 1.0014021660640278
+        }
+      },
+      "points_per_scan": {
+        "count": 201,
+        "min": 8276,
+        "mean": 8362.353233830845,
+        "median": 8388.0,
+        "p95": 8418.0,
+        "max": 8427
+      },
+      "returns_per_sim_s": 83620.75,
+      "cloud_interval_ms": {
+        "count": 200,
+        "min": 56.342734,
+        "mean": 99.87395414999999,
+        "median": 99.956534,
+        "p95": 102.171972,
+        "max": 106.728224
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "cpu_percent_one_core": {
+        "count": 20,
+        "min": 25.006383904753427,
+        "mean": 28.046850756653498,
+        "median": 27.009273923369765,
+        "p95": 32.99640407307624,
+        "max": 34.02286479410194
+      },
+      "tree_rss_MiB": {
+        "count": 21,
+        "min": 637.93359375,
+        "mean": 638.0055803571429,
+        "median": 638.0078125,
+        "p95": 638.0703125,
+        "max": 638.07421875
+      },
+      "first_tree_rss_MiB": 637.93359375,
+      "last_tree_rss_MiB": 638.07421875,
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "utilization.gpu": {
+          "count": 19,
+          "min": 3.0,
+          "mean": 3.263157894736842,
+          "median": 3.0,
+          "p95": 4.0,
+          "max": 4.0
+        },
+        "utilization.memory": {
+          "count": 19,
+          "min": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "memory.used": {
+          "count": 19,
+          "min": 1317.0,
+          "mean": 1323.6842105263158,
+          "median": 1324.0,
+          "p95": 1327.0,
+          "max": 1327.0
+        },
+        "temperature.gpu": {
+          "count": 19,
+          "min": 47.0,
+          "mean": 47.63157894736842,
+          "median": 48.0,
+          "p95": 48.0,
+          "max": 48.0
+        },
+        "power.draw": {
+          "count": 19,
+          "min": 29.07,
+          "mean": 29.28421052631579,
+          "median": 29.28,
+          "p95": 29.513,
+          "max": 29.54
+        },
+        "EMC_FREQ": null
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004857642154140777,
+        0.0013324388674606019,
+        0.27563891105262156,
+        0.005666278102268642,
+        -0.004294623829127816,
+        -0.0033127433677922822,
+        0.9999692371418306
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.00485748506377373,
+        0.001332159975036003,
+        0.2756387511606973,
+        0.0056665203461272115,
+        -0.004294313491332944,
+        -0.003314239242600134,
+        0.9999692321451935
+      ],
+      "odom_xy_path_length_m": 4.800421923115776e-07,
+      "case": "D",
+      "world": "factory",
+      "mode": "snapshot",
+      "backend": "gpu",
+      "motion": "stand",
+      "command": [
+        "ros2",
+        "launch",
+        "go2_mujoco_sim",
+        "simulation.launch.py",
+        "world:=factory",
+        "lidar_backend:=gpu",
+        "sensor_mode:=snapshot",
+        "scan_hz:=10",
+        "controller:=default",
+        "gui:=false",
+        "rviz:=false"
+      ],
+      "domain": 146,
+      "requested_vx": 0.0,
+      "requested_wz": 0.0,
+      "frames_per_10s": [
+        101,
+        100
+      ],
+      "stop_log": [
+        "[go2_mujoco_sim-1] KeyboardInterrupt",
+        "[ERROR] [go2_mujoco_sim-1]: process has died [pid 46540, exit code -2, cmd '/home/bjc-go2/WorkSpace/ws_mujoco/.venv/bin/python -m go2_mujoco_sim.node --ros-args --params-file /home/bjc-go2/WorkSpace/ws_mujoco/install/go2_mujoco_sim/share/go2_mujoco_sim/config/simulation.yaml --params-file /tmp/launch_params_lp7x2ugn']."
+      ],
+      "post_measurement_shutdown_traceback": true
+    }
+  }
+}

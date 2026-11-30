@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="go2_payload_description">
+  <xacro:macro name="payload_fixed" params="parent child xyz:='0 0 0' rpy:='0 0 0'">
+    <joint name="${child}_fixed" type="fixed">
+      <parent link="${parent}"/><child link="${child}"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="payload_visual" params="mesh rgba">
+    <visual>
+      <geometry><mesh filename="package://go2_mujoco_description/payload/assets/${mesh}.obj"/></geometry>
+      <material name="payload_${mesh}"><color rgba="${rgba}"/></material>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="go2_assembly">
+    <link name="go2_payload"/>
+    <xacro:payload_fixed parent="base_link" child="go2_payload" xyz="0.301075181 0 0.000093137"/>
+    <link name="back_bracket"><xacro:payload_visual mesh="back_bracket" rgba=".07451 .52549 .49020 1"/></link>
+    <xacro:payload_fixed parent="go2_payload" child="back_bracket" xyz="-.15756054 0 .0961398"/>
+    <link name="lidar_camera_bracket"><xacro:payload_visual mesh="lidar_camera_bracket" rgba=".91373 .52941 .21176 1"/></link>
+    <xacro:payload_fixed parent="back_bracket" child="lidar_camera_bracket" xyz=".05391 0 0"/>
+    <link name="mid360_mount"/>
+    <xacro:payload_fixed parent="lidar_camera_bracket" child="mid360_mount"
+                         xyz="-.0001461920482 0 .04636880245" rpy="0 ${pi/6} 0"/>
+    <link name="dock_rails"><xacro:payload_visual mesh="dock_rails" rgba=".26275 .34118 .37255 1"/></link>
+    <xacro:payload_fixed parent="go2_payload" child="dock_rails" xyz="-.32003054 0 .0754998"/>
+    <link name="compute_base"><xacro:payload_visual mesh="compute_base" rgba=".26275 .54118 .76471 1"/></link>
+    <xacro:payload_fixed parent="dock_rails" child="compute_base" xyz="0 0 .01"/>
+    <link name="mid360">
+      <xacro:payload_visual mesh="mid360_window" rgba=".15686 .20000 .23529 1"/>
+      <xacro:payload_visual mesh="mid360_housing" rgba=".45098 .50980 .54118 1"/>
+      <xacro:payload_visual mesh="mid360_connector" rgba=".63922 .68235 .70196 1"/>
+    </link>
+    <link name="livox_frame"/>
+    <!-- Local optical origin from the MID-360 coordinate diagram. -->
+    <xacro:if value="${mount_xyz == 'auto' and mount_rpy == 'auto'}">
+      <xacro:payload_fixed parent="mid360_mount" child="mid360"/>
+      <xacro:payload_fixed parent="mid360" child="livox_frame" xyz="0 0 0.047" rpy="0 0 0"/>
+    </xacro:if>
+    <!-- Absolute aperture overrides move the housing together with the scan frame. -->
+    <xacro:unless value="${mount_xyz == 'auto' and mount_rpy == 'auto'}">
+      <xacro:payload_fixed parent="base_link" child="livox_frame"
+                           xyz="${'0.220778448952 0 0.183304933428' if mount_xyz == 'auto' else mount_xyz}"
+                           rpy="${'0 0.523598775598 0' if mount_rpy == 'auto' else mount_rpy}"/>
+      <xacro:payload_fixed parent="livox_frame" child="mid360" xyz="0 0 -0.047" rpy="0 0 0"/>
+    </xacro:unless>
+  </xacro:macro>
+</robot>

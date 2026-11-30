@@ -1,0 +1,91 @@
+<mujoco model="go2_factory">
+  <include file="models/unitree_go2/go2_mjx.xml"/>
+  <statistic center="0 0 10" extent="100"/>
+  <visual>
+    <global azimuth="130" elevation="-20"/>
+    <!-- Extent-scaled clip distances are 0.05 m and 500 m. -->
+    <map znear=".0005" zfar="5"/>
+  </visual>
+  <asset>
+    <mesh name="factory_mesh" file="package://go2_mujoco_description/worlds/meshes/Factory.stl" inertia="shell"/>
+  </asset>
+  <default>
+    <default class="factory_contact">
+      <geom type="box" group="3"/>
+    </default>
+  </default>
+  <worldbody>
+    <light name="sun" pos="0 0 10" dir="-.5 .1 -.9" directional="true"
+           diffuse=".8 .8 .8" specular=".2 .2 .2"/>
+    <geom name="background_ground" type="plane" group="1" pos="0 0 -.01"
+          size="250 250 .1" rgba=".5 .5 .5 1"/>
+    <!-- Factory.world places the unscaled STL at this translation. All dimensions
+         below are in metres in the original STL frame. -->
+    <body name="factory" pos="-93 -82 0" childclass="factory_contact">
+      <geom name="factory_surface" type="mesh" mesh="factory_mesh" group="1"
+            contype="0" conaffinity="0" rgba=".85 .85 .85 1"/>
+
+      <!-- The open shell has only a floor and two walls. The inner contact
+           surfaces coincide with the triangles; the 2 cm thickness faces out. -->
+      <geom name="yard_floor" pos="93 82 -.01" size="93 82 .01"/>
+      <geom name="north_wall" pos="93 164.01 22.5" size="93 .01 22.5"/>
+      <geom name="east_wall" pos="186.01 82 22.5" size=".01 82 22.5"/>
+
+      <!-- Explicit geoms preserve the Go2 home controls when MuJoCo 3.9 compiles this scene. -->
+      <!-- Southern row of buildings and two small tanks. -->
+      <geom name="southwest_building" pos="26 27 4.5125" size="14 7 4.5125"/>
+      <geom name="southwest_annex" pos="51 23 2" size="5 3 2"/>
+      <geom name="south_workshop_01" pos="98 27 3" size="8 5 3"/>
+      <geom name="south_workshop_02" pos="124 27 3" size="8 5 3"/>
+      <geom name="south_tank_01" type="cylinder" pos="146 26 1.25" size="4 1.25"/>
+      <geom name="south_tank_02" type="cylinder" pos="160 26 1.25" size="4 1.25"/>
+
+      <!-- Central and northern buildings. -->
+      <geom name="central_building_01" pos="27 72 4" size="9 6 4"/>
+      <geom name="central_building_02" pos="55 72 4" size="9 6 4"/>
+      <geom name="central_building_03" pos="83 72 4" size="9 6 4"/>
+      <geom name="north_workshop_01" pos="26 111 6" size="8 7 6"/>
+      <geom name="north_workshop_02" pos="54 111 6" size="8 7 6"/>
+      <geom name="northwest_building" pos="29 134 8" size="11 10 8"/>
+      <geom name="north_building" pos="57 138.5 8" size="11 5.5 8"/>
+      <geom name="north_tower" pos="78 137 15" size="4 4 15"/>
+      <geom name="northeast_building" pos="160 113 6" size="14 8 6"/>
+
+      <!-- Both overhead spans have a 3 m passage beneath them. Thin columns
+           support the spans without closing the spaces between columns. -->
+      <geom name="east_west_span" pos="79 125.5 4.5" size="33 1.5 1.5"/>
+      <geom name="east_west_column_01" pos="46.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_02" pos="52.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_03" pos="58.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_04" pos="64.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_05" pos="70.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_06" pos="76.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_07" pos="82.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_08" pos="88.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_09" pos="94.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_10" pos="100.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_west_column_11" pos="106.15 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="east_end_column" pos="111.85 125.5 1.5" size=".15 1.5 1.5"/>
+      <geom name="north_south_span" pos="75.5 101 4.5" size="1.5 23 1.5"/>
+      <geom name="north_south_column_01" pos="75.5 84.15 1.5" size="1.5 .15 1.5"/>
+      <geom name="north_south_column_02" pos="75.5 90.15 1.5" size="1.5 .15 1.5"/>
+      <geom name="north_south_column_03" pos="75.5 96.15 1.5" size="1.5 .15 1.5"/>
+      <geom name="north_south_column_04" pos="75.5 102.15 1.5" size="1.5 .15 1.5"/>
+      <geom name="north_south_column_05" pos="75.5 108.15 1.5" size="1.5 .15 1.5"/>
+      <geom name="north_south_column_06" pos="75.5 114.15 1.5" size="1.5 .15 1.5"/>
+      <geom name="north_south_column_07" pos="75.5 120.15 1.5" size="1.5 .15 1.5"/>
+
+      <!-- The six northern tanks have two different measured top heights. -->
+      <geom name="west_tank_01" type="cylinder" pos="122 109 4" size="4 4"/>
+      <geom name="west_tank_02" type="cylinder" pos="122 123 4" size="4 4"/>
+      <geom name="northwest_tank" type="cylinder" pos="122 137 4.0025" size="4 4.0025"/>
+      <geom name="east_tank_01" type="cylinder" pos="136 109 4.0025" size="4 4.0025"/>
+      <geom name="east_tank_02" type="cylinder" pos="136 123 4.0025" size="4 4.0025"/>
+      <geom name="east_tank_03" type="cylinder" pos="136 137 4.0025" size="4 4.0025"/>
+    </body>
+  </worldbody>
+  <keyframe>
+    <key name="home" qpos="0 0 .278 1 0 0 0 .1 .9 -1.8 -.1 .9 -1.8 .1 .9 -1.8 -.1 .9 -1.8"
+         ctrl=".1 .9 -1.8 -.1 .9 -1.8 .1 .9 -1.8 -.1 .9 -1.8"/>
+  </keyframe>
+</mujoco>

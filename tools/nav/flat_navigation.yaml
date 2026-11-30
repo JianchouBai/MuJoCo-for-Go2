@@ -1,0 +1,17 @@
+# DDDMR evaluates a 3D distance from base_link to a floor-level path vertex.
+# At 0.28 m base clearance, 0.34 m corresponds to about 0.19 m horizontal error.
+local_planner:
+  ros__parameters:
+    xy_goal_tolerance: 0.34
+p2p_move_base:
+  ros__parameters:
+    # Reset the 15 s progress watchdog after a meaningful step on this 1.1 m route.
+    oscillation_distance: 0.10
+trajectory_generators:
+  ros__parameters:
+    differential_drive_simple:
+      # From rest at 10 Hz the old window ends at 0.15 m/s; the policy mainly stands there.
+      # This bounded window includes the experimentally verified 0.25–0.35 m/s gait.
+      min_vel_x: 0.25
+      max_vel_x: 0.45
+      acc_lim_x: 3.5

@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="go2">
+  <!-- Kinematic and visual description. Dynamics and control live in the MJCF. -->
+  <xacro:arg name="assets" default="$(env GO2_MUJOCO_ASSETS)"/>
+  <xacro:arg name="robot_model" default="assembly"/>
+  <xacro:arg name="mount_xyz" default="auto"/>
+  <xacro:arg name="mount_rpy" default="auto"/>
+  <xacro:arg name="imu_frame" default="imu_link"/>
+  <xacro:arg name="imu_offset" default="0.011 0.02329 -0.04412"/>
+  <xacro:arg name="imu_rpy" default="0 0 0"/>
+  <xacro:property name="robot_model" value="$(arg robot_model)"/>
+  <xacro:property name="use_assembly" value="${('stock', 'assembly').index(robot_model) == 1}"/>
+  <material name="trim"><color rgba=".15 .17 .19 1"/></material>
+  <material name="shell"><color rgba=".74 .77 .78 1"/></material>
+
+  <material name="cad_shell"><color rgba=".666667 .709804 .713725 1"/></material>
+  <material name="cad_graphite"><color rgba=".317647 .372549 .396078 1"/></material>
+  <material name="cad_dark"><color rgba=".188235 .223529 .243137 1"/></material>
+
+  <xacro:macro name="cad_part" params="body shade">
+    <visual>
+      <geometry><mesh filename="package://go2_mujoco_description/cad_skin/meshes/cad_${body.lower()}_${shade}.obj"/></geometry>
+      <material name="cad_${shade}"/>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="cad_visuals" params="body dark:=false">
+    <xacro:cad_part body="${body}" shade="shell"/>
+    <xacro:cad_part body="${body}" shade="graphite"/>
+    <xacro:if value="${dark}"><xacro:cad_part body="${body}" shade="dark"/></xacro:if>
+  </xacro:macro>
+
+  <xacro:macro name="part" params="mesh color xyz:='0 0 0' rpy:='0 0 0'">
+    <visual>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><mesh filename="file://$(arg assets)/models/unitree_go2/assets/${mesh}.obj"/></geometry>
+      <material name="${color}"/>
+    </visual>
+  </xacro:macro>
+
+  <link name="base_link">
+    <xacro:if value="${use_assembly}"><xacro:cad_visuals body="base" dark="true"/></xacro:if>
+    <xacro:unless value="${use_assembly}">
+      <xacro:part mesh="base_0" color="trim"/>
+      <xacro:part mesh="base_1" color="trim"/>
+      <xacro:part mesh="base_2" color="trim"/>
+      <xacro:part mesh="base_3" color="shell"/>
+      <xacro:part mesh="base_4" color="shell"/>
+    </xacro:unless>
+  </link>
+
+  <xacro:macro name="leg" params="id x side hip_rpy">
+    <xacro:property name="mirror" value="${'_mirror' if side &lt; 0 else ''}"/>
+    <link name="${id}_hip">
+      <xacro:if value="${use_assembly}"><xacro:cad_visuals body="${id}_hip"/></xacro:if>
+      <xacro:unless value="${use_assembly}">
+        <xacro:part mesh="hip_0" color="shell" rpy="${hip_rpy}"/>
+        <xacro:part mesh="hip_1" color="trim" rpy="${hip_rpy}"/>
+      </xacro:unless>
+    </link>
+    <joint name="${id}_hip_joint" type="revolute">
+      <parent link="base_link"/><child link="${id}_hip"/>
+      <origin xyz="${x} ${side * 0.0465} 0"/><axis xyz="1 0 0"/>
+      <limit lower="-1.0472" upper="1.0472" effort="24" velocity="30.1"/>
+    </joint>
+    <link name="${id}_thigh">
+      <xacro:if value="${use_assembly}"><xacro:cad_visuals body="${id}_thigh"/></xacro:if>
+      <xacro:unless value="${use_assembly}">
+        <xacro:part mesh="thigh${mirror}_0" color="shell"/>
+        <xacro:part mesh="thigh${mirror}_1" color="trim"/>
+      </xacro:unless>
+    </link>
+    <joint name="${id}_thigh_joint" type="revolute">
+      <parent link="${id}_hip"/><child link="${id}_thigh"/>
+      <origin xyz="0 ${side * 0.0955} 0"/><axis xyz="0 1 0"/>
+      <limit lower="-1.5708" upper="3.4907" effort="24" velocity="30.1"/>
+    </joint>
+    <link name="${id}_calf">
+      <xacro:if value="${use_assembly}"><xacro:cad_visuals body="${id}_calf" dark="true"/></xacro:if>
+      <xacro:unless value="${use_assembly}">
+        <xacro:part mesh="calf${mirror}_0" color="shell"/>
+        <xacro:part mesh="calf${mirror}_1" color="trim"/>
+        <xacro:part mesh="foot" color="trim" xyz="0 0 -0.213"/>
+      </xacro:unless>
+    </link>
+    <joint name="${id}_calf_joint" type="revolute">
+      <parent link="${id}_thigh"/><child link="${id}_calf"/>
+      <origin xyz="0 0 -0.213"/><axis xyz="0 1 0"/>
+      <limit lower="-2.7227" upper="-0.83776" effort="24" velocity="15.7"/>
+    </joint>
+  </xacro:macro>
+  <xacro:leg id="FL" x="0.1934" side="1" hip_rpy="0 0 0"/>
+  <xacro:leg id="FR" x="0.1934" side="-1" hip_rpy="${pi} 0 0"/>
+  <xacro:leg id="RL" x="-0.1934" side="1" hip_rpy="0 ${pi} 0"/>
+  <xacro:leg id="RR" x="-0.1934" side="-1" hip_rpy="0 0 ${pi}"/>
+
+  <xacro:property name="mount_xyz" value="$(arg mount_xyz)"/>
+  <xacro:property name="mount_rpy" value="$(arg mount_rpy)"/>
+  <xacro:include filename="go2_assembly.xacro"/>
+  <xacro:if value="${use_assembly}"><xacro:go2_assembly/></xacro:if>
+  <xacro:unless value="${use_assembly}">
+    <link name="livox_frame">
+      <visual>
+        <origin xyz="0 0 -0.04"/>
+        <geometry><cylinder radius=".032" length=".052"/></geometry>
+        <material name="trim"/>
+      </visual>
+    </link>
+    <joint name="mid360_mount" type="fixed">
+      <parent link="base_link"/><child link="livox_frame"/>
+      <origin xyz="${'0.19 0 0.12' if mount_xyz == 'auto' else mount_xyz}"
+              rpy="${'0 0 0' if mount_rpy == 'auto' else mount_rpy}"/>
+    </joint>
+  </xacro:unless>
+  <xacro:property name="imu_frame" value="$(arg imu_frame)"/>
+  <xacro:if value="${imu_frame != 'livox_frame'}">
+    <link name="${imu_frame}"/>
+    <joint name="mid360_imu_mount" type="fixed">
+      <parent link="livox_frame"/><child link="${imu_frame}"/>
+      <origin xyz="$(arg imu_offset)" rpy="$(arg imu_rpy)"/>
+    </joint>
+  </xacro:if>
+</robot>

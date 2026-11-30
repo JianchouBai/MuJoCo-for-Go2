@@ -1,0 +1,9 @@
+<mujocoinclude>
+  <mesh name="payload_dock_rails" file="assets/dock_rails.obj" />
+  <mesh name="payload_back_bracket" file="assets/back_bracket.obj" />
+  <mesh name="payload_lidar_camera_bracket" file="assets/lidar_camera_bracket.obj" />
+  <mesh name="payload_compute_base" file="assets/compute_base.obj" />
+  <mesh name="payload_mid360_window" file="assets/mid360_window.obj" />
+  <mesh name="payload_mid360_housing" file="assets/mid360_housing.obj" />
+  <mesh name="payload_mid360_connector" file="assets/mid360_connector.obj" />
+</mujocoinclude>

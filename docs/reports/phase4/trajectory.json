@@ -1,0 +1,432 @@
+{
+  "glim-a/glim": {
+    "trajectory": {
+      "truth_samples": 1000,
+      "estimate_samples": 370,
+      "paired_samples": 370,
+      "tracked_start_ns": 2450005000,
+      "tracked_end_ns": 20919959999,
+      "tracked_duration_s": 18.469954999000002,
+      "tracked_time_coverage": 0.9244221721221221,
+      "max_estimate_gap_s": 0.0756,
+      "truth_travel_m": 1.9732363341525945,
+      "truth_max_distance_from_start_m": 0.7943926382044251,
+      "ate_rmse_m": 0.0011744012538971228,
+      "end_position_error_m": 0.0006240862147817919,
+      "yaw_rmse_deg": 0.017484050751875937,
+      "end_yaw_error_deg": 0.001427600020878638
+    },
+    "clouds": {
+      "/glim_ros/map": {
+        "messages": 0,
+        "nonempty_messages": 0,
+        "max_width": 0,
+        "sampled_points": 0,
+        "finite_samples": 0,
+        "invalid_layouts": 0,
+        "frame_id": "",
+        "sample_xyz": []
+      },
+      "/glim_ros/aligned_points": {
+        "messages": 370,
+        "nonempty_messages": 370,
+        "max_width": 2923,
+        "sampled_points": 11840,
+        "finite_samples": 11840,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            5.563823699951172,
+            -10.963540077209473,
+            -0.35764235258102417
+          ],
+          [
+            0.11221812665462494,
+            -2.923173427581787,
+            -0.3552446961402893
+          ],
+          [
+            -1.6638901233673096,
+            -3.564244270324707,
+            -0.35547134280204773
+          ]
+        ]
+      }
+    }
+  },
+  "fast-run-a/fastlio": {
+    "trajectory": {
+      "truth_samples": 1000,
+      "estimate_samples": 397,
+      "paired_samples": 397,
+      "tracked_start_ns": 1149999999,
+      "tracked_end_ns": 20950000000,
+      "tracked_duration_s": 19.800000001,
+      "tracked_time_coverage": 0.990990991041041,
+      "max_estimate_gap_s": 0.0761,
+      "truth_travel_m": 1.9745018377996275,
+      "truth_max_distance_from_start_m": 0.7941533306110664,
+      "ate_rmse_m": 0.012233437042287503,
+      "end_position_error_m": 0.005284830064917055,
+      "yaw_rmse_deg": 0.10314714081757011,
+      "end_yaw_error_deg": 0.1446331360062282
+    },
+    "clouds": {
+      "/Laser_map": {
+        "messages": 20,
+        "nonempty_messages": 19,
+        "max_width": 17924,
+        "sampled_points": 608,
+        "finite_samples": 608,
+        "invalid_layouts": 0,
+        "frame_id": "camera_init",
+        "sample_xyz": [
+          [
+            10.146291732788086,
+            39.959739685058594,
+            -0.8299370408058167
+          ],
+          [
+            3.350858688354492,
+            17.817176818847656,
+            -0.5546776056289673
+          ],
+          [
+            -2.1482725143432617,
+            45.75011444091797,
+            -0.7712029218673706
+          ]
+        ]
+      },
+      "/cloud_registered": {
+        "messages": 397,
+        "nonempty_messages": 397,
+        "max_width": 1073,
+        "sampled_points": 12704,
+        "finite_samples": 12704,
+        "invalid_layouts": 0,
+        "frame_id": "camera_init",
+        "sample_xyz": [
+          [
+            9.458772659301758,
+            42.43769454956055,
+            -0.8496816754341125
+          ],
+          [
+            0.9009958505630493,
+            23.282384872436523,
+            -0.5855585932731628
+          ],
+          [
+            -8.065629005432129,
+            41.9951057434082,
+            -0.6822190880775452
+          ]
+        ]
+      }
+    }
+  },
+  "funny-a/funny-mapping": {
+    "trajectory": {
+      "truth_samples": 1000,
+      "estimate_samples": 378,
+      "paired_samples": 378,
+      "tracked_start_ns": 2050005000,
+      "tracked_end_ns": 20919960000,
+      "tracked_duration_s": 18.869955,
+      "tracked_time_coverage": 0.9444421921921922,
+      "max_estimate_gap_s": 0.0756,
+      "truth_travel_m": 1.9735003834373694,
+      "truth_max_distance_from_start_m": 0.794363191200167,
+      "ate_rmse_m": 0.04326170810250901,
+      "end_position_error_m": 0.020307674214075675,
+      "yaw_rmse_deg": 0.19269373793629155,
+      "end_yaw_error_deg": 0.026922990681723477
+    },
+    "clouds": {
+      "/global_map_cloud": {
+        "messages": 3,
+        "nonempty_messages": 3,
+        "max_width": 2405,
+        "sampled_points": 96,
+        "finite_samples": 96,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            7.211189270019531,
+            11.870144844055176,
+            -0.5437406301498413
+          ],
+          [
+            5.209384441375732,
+            16.57154083251953,
+            -0.5756901502609253
+          ],
+          [
+            2.2836790084838867,
+            38.53426742553711,
+            -0.7277194857597351
+          ]
+        ]
+      },
+      "/frame_cloud": {
+        "messages": 378,
+        "nonempty_messages": 378,
+        "max_width": 768,
+        "sampled_points": 12096,
+        "finite_samples": 12096,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            7.211189270019531,
+            11.870144844055176,
+            -0.5437406301498413
+          ],
+          [
+            2.115522861480713,
+            15.782756805419922,
+            -0.5397360324859619
+          ],
+          [
+            -11.082296371459961,
+            33.515052795410156,
+            -0.6096526980400085
+          ]
+        ]
+      }
+    }
+  },
+  "funny-a/funny-localization": {
+    "trajectory": {
+      "truth_samples": 1000,
+      "estimate_samples": 378,
+      "paired_samples": 378,
+      "tracked_start_ns": 2050005000,
+      "tracked_end_ns": 20919960000,
+      "tracked_duration_s": 18.869955,
+      "tracked_time_coverage": 0.9444421921921922,
+      "max_estimate_gap_s": 0.0756,
+      "truth_travel_m": 1.9735003834373694,
+      "truth_max_distance_from_start_m": 0.794363191200167,
+      "ate_rmse_m": 0.012085555592964646,
+      "end_position_error_m": 0.01065500535104675,
+      "yaw_rmse_deg": 0.1960489263771941,
+      "end_yaw_error_deg": 0.003724597928050473,
+      "same_map": {
+        "paired_samples": 378,
+        "position_rmse_m": 0.03657884007554401,
+        "first_error_m": 0.04275859857325885,
+        "end_error_m": 0.017756699451702614,
+        "yaw_rmse_deg": 0.2704203116852405
+      }
+    },
+    "clouds": {
+      "/localization_global_map": {
+        "messages": 1,
+        "nonempty_messages": 1,
+        "max_width": 3955,
+        "sampled_points": 32,
+        "finite_samples": 32,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            10.503384590148926,
+            46.11246109008789,
+            -0.9534070491790771
+          ],
+          [
+            12.76317024230957,
+            -14.689562797546387,
+            -0.312078595161438
+          ],
+          [
+            3.3816070556640625,
+            -6.637997627258301,
+            -0.31999942660331726
+          ]
+        ]
+      },
+      "/localization_current_lidar": {
+        "messages": 378,
+        "nonempty_messages": 378,
+        "max_width": 768,
+        "sampled_points": 12096,
+        "finite_samples": 12096,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            7.218581676483154,
+            11.907430648803711,
+            -0.5411514043807983
+          ],
+          [
+            2.1258819103240967,
+            15.823904991149902,
+            -0.537765383720398
+          ],
+          [
+            -11.058480262756348,
+            33.56620407104492,
+            -0.6087872982025146
+          ]
+        ]
+      }
+    }
+  },
+  "funny-native-a/funny-mapping": {
+    "trajectory": {
+      "truth_samples": 1000,
+      "estimate_samples": 378,
+      "paired_samples": 378,
+      "tracked_start_ns": 2050005000,
+      "tracked_end_ns": 20919960000,
+      "tracked_duration_s": 18.869955,
+      "tracked_time_coverage": 0.9444421921921922,
+      "max_estimate_gap_s": 0.0756,
+      "truth_travel_m": 1.9735003834373694,
+      "truth_max_distance_from_start_m": 0.794363191200167,
+      "ate_rmse_m": 0.032810851207903495,
+      "end_position_error_m": 0.08637727198752665,
+      "yaw_rmse_deg": 0.1335874948680606,
+      "end_yaw_error_deg": -0.004715595795106866
+    },
+    "clouds": {
+      "/global_map_cloud": {
+        "messages": 3,
+        "nonempty_messages": 3,
+        "max_width": 2342,
+        "sampled_points": 96,
+        "finite_samples": 96,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            7.211426734924316,
+            11.870003700256348,
+            -0.5436747074127197
+          ],
+          [
+            -3.712862968444824,
+            17.10712432861328,
+            -0.5054595470428467
+          ],
+          [
+            -27.7430362701416,
+            37.60142517089844,
+            -0.5972660779953003
+          ]
+        ]
+      },
+      "/frame_cloud": {
+        "messages": 378,
+        "nonempty_messages": 378,
+        "max_width": 768,
+        "sampled_points": 12096,
+        "finite_samples": 12096,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            7.211426734924316,
+            11.870003700256348,
+            -0.5436747074127197
+          ],
+          [
+            2.115964412689209,
+            15.782703399658203,
+            -0.5395596027374268
+          ],
+          [
+            -11.08166217803955,
+            33.51526641845703,
+            -0.6093310713768005
+          ]
+        ]
+      }
+    }
+  },
+  "funny-native-a/funny-localization": {
+    "trajectory": {
+      "truth_samples": 1000,
+      "estimate_samples": 378,
+      "paired_samples": 378,
+      "tracked_start_ns": 2050005000,
+      "tracked_end_ns": 20919960000,
+      "tracked_duration_s": 18.869955,
+      "tracked_time_coverage": 0.9444421921921922,
+      "max_estimate_gap_s": 0.0756,
+      "truth_travel_m": 1.9735003834373694,
+      "truth_max_distance_from_start_m": 0.794363191200167,
+      "ate_rmse_m": 0.016085247117756933,
+      "end_position_error_m": 0.006728083559015849,
+      "yaw_rmse_deg": 0.20061394001520846,
+      "end_yaw_error_deg": -0.0216142160006351,
+      "same_map": {
+        "paired_samples": 378,
+        "position_rmse_m": 0.033695320395256176,
+        "first_error_m": 0.03223423086707204,
+        "end_error_m": 0.05978232990160796,
+        "yaw_rmse_deg": 0.25249942368585115
+      }
+    },
+    "clouds": {
+      "/localization_global_map": {
+        "messages": 1,
+        "nonempty_messages": 1,
+        "max_width": 3849,
+        "sampled_points": 32,
+        "finite_samples": 32,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            10.444032669067383,
+            46.07732391357422,
+            -0.9433881640434265
+          ],
+          [
+            20.194120407104492,
+            -19.681385040283203,
+            -0.30809205770492554
+          ],
+          [
+            5.100080966949463,
+            -6.702521324157715,
+            -0.32029250264167786
+          ]
+        ]
+      },
+      "/localization_current_lidar": {
+        "messages": 378,
+        "nonempty_messages": 378,
+        "max_width": 763,
+        "sampled_points": 12096,
+        "finite_samples": 12096,
+        "invalid_layouts": 0,
+        "frame_id": "map",
+        "sample_xyz": [
+          [
+            7.226895332336426,
+            11.892239570617676,
+            -0.5415070056915283
+          ],
+          [
+            2.1368374824523926,
+            15.811967849731445,
+            -0.5384928584098816
+          ],
+          [
+            -11.03628921508789,
+            33.56272506713867,
+            -0.6112170815467834
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+<mujocoinclude>
+  <body name="go2_payload" pos="0.301075181 0 0.000093137">
+    <body name="back_bracket" pos="-0.15756054 0 0.0961398">
+      <body name="lidar_camera_bracket" pos="0.05391 0 0">
+        <body name="mid360_mount" pos="-0.0001461920482 -6.249933904e-13 0.04636880245" quat="0.9659258263 0 0.2588190451 0">
+          <body name="mid360" pos="0 0 0">
+            <geom name="payload_mid360_window_visual" type="mesh" mesh="payload_mid360_window" rgba="0.1568627451 0.2 0.2352941176 1" group="2" contype="0" conaffinity="0" mass="0" />
+            <geom name="payload_mid360_housing_visual" type="mesh" mesh="payload_mid360_housing" rgba="0.4509803922 0.5098039216 0.5411764706 1" group="2" contype="0" conaffinity="0" mass="0" />
+            <geom name="payload_mid360_connector_visual" type="mesh" mesh="payload_mid360_connector" rgba="0.6392156863 0.6823529412 0.7019607843 1" group="2" contype="0" conaffinity="0" mass="0" />
+            <site name="lidar" pos="0 0 0.047" quat="1 0 0 0" size=".002" rgba="0.15 0.85 0.35 1" group="5" />
+          </body>
+        </body>
+        <geom name="payload_lidar_camera_bracket_visual" type="mesh" mesh="payload_lidar_camera_bracket" rgba="0.9137254902 0.5294117647 0.2117647059 1" group="0" contype="0" conaffinity="0" mass="0" />
+      </body>
+      <geom name="payload_back_bracket_visual" type="mesh" mesh="payload_back_bracket" rgba="0.07450980392 0.5254901961 0.4901960784 1" group="0" contype="0" conaffinity="0" mass="0" />
+    </body>
+    <body name="dock_rails" pos="-0.32003054 0 0.0754998">
+      <body name="compute_base" pos="0 0 0.01">
+        <geom name="payload_compute_base_visual" type="mesh" mesh="payload_compute_base" rgba="0.262745098 0.5411764706 0.7647058824 1" group="0" contype="0" conaffinity="0" mass="0" />
+      </body>
+      <geom name="payload_dock_rails_visual" type="mesh" mesh="payload_dock_rails" rgba="0.262745098 0.3411764706 0.3725490196 1" group="0" contype="0" conaffinity="0" mass="0" />
+    </body>
+  </body>
+</mujocoinclude>

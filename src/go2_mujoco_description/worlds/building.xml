@@ -1,0 +1,52 @@
+<mujoco model="go2_building">
+  <include file="models/unitree_go2/go2_mjx.xml"/>
+  <statistic center="8 0 1.2" extent="15"/>
+  <visual><global azimuth="126" elevation="-24"/></visual>
+  <asset>
+    <texture name="tile" type="2d" builtin="checker" rgb1=".23 .27 .28"
+             rgb2=".32 .36 .36" width="128" height="128"/>
+    <material name="tile_mat" texture="tile" texrepeat="1 1" texuniform="true"/>
+    <material name="plaster" rgba=".77 .79 .76 1"/>
+    <material name="concrete" rgba=".57 .61 .61 1"/>
+    <material name="stairs" rgba=".70 .52 .35 1"/>
+  </asset>
+  <default>
+    <default class="building_structure">
+      <geom group="1" type="box" material="plaster"/>
+    </default>
+  </default>
+  <worldbody>
+    <light pos="3 0 5" dir="0 0 -1" directional="true"/>
+    <body name="building_shell" childclass="building_structure">
+      <geom name="ground" type="plane" size="0 0 .1" material="tile_mat"/>
+      <geom name="west_wall" pos="-3.5 0 1.35" size=".06 5.5 1.35"/>
+      <geom name="north_wall" pos="10.25 5.5 1.95" size="13.8 .06 1.95"/>
+      <geom name="south_wall" pos="10.25 -5.5 1.95" size="13.8 .06 1.95"/>
+      <geom name="east_wall" pos="24 0 1.95" size=".06 5.5 1.95"/>
+      <!-- Lower rooms and corridor with open doors. -->
+      <geom name="west_room_partition" pos="-1.5 2.8 1.1" size="2 .05 1.1"/>
+      <geom name="west_room_return" pos=".5 4.95 1.1" size=".05 .55 1.1"/>
+      <geom name="south_room_west" pos="1.5 -3.0 1.0" size="2.8 .05 1.0"/>
+      <geom name="south_room_east" pos="7.0 -3.0 1.0" size="1.25 .05 1.0"/>
+      <geom name="lower_shelf" pos="-1.8 -4.65 .42" size=".4 .5 .42" material="stairs"/>
+      <!-- Inclined walking surface starts at (1,1.6,0) and ends at (16,1.6,1.8). -->
+      <geom name="ramp" pos="8.505957261 1.6 .850356158" euler="0 -.119428926 0"
+            size="7.553806987 1 .05" material="concrete"/>
+      <!-- 30 equal steps, tread depth .30 m, riser height .06 m, lane width 2 m. -->
+      <replicate count="30" offset=".30 0 .06">
+        <geom name="tread" pos="7.15 -1.6 .03" size=".15 1 .03" material="stairs"/>
+      </replicate>
+      <geom name="upper_deck" pos="20 0 1.74" size="4 5.45 .06" material="tile_mat"/>
+      <geom name="upper_column_north" pos="18 4.9 .84" size=".15 .15 .84" material="concrete"/>
+      <geom name="upper_column_south" pos="18 -4.9 .84" size=".15 .15 .84" material="concrete"/>
+      <geom name="upper_office_wall" pos="20.9 2.75 2.78" size="3.05 .05 .98"/>
+      <geom name="upper_office_door_jamb" pos="17.85 4.8 2.78" size=".05 .7 .98"/>
+      <geom name="upper_meeting_room" pos="22 -2.75 2.78" size="2 .05 .98"/>
+      <geom name="upper_cabinet" pos="22.9 4.6 2.15" size=".28 .5 .35" material="stairs"/>
+    </body>
+  </worldbody>
+  <keyframe>
+    <key name="home" qpos="0 0 .278 1 0 0 0 .1 .9 -1.8 -.1 .9 -1.8 .1 .9 -1.8 -.1 .9 -1.8"
+         ctrl=".1 .9 -1.8 -.1 .9 -1.8 .1 .9 -1.8 -.1 .9 -1.8"/>
+  </keyframe>
+</mujoco>

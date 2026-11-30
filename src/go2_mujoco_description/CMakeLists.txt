@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.8)
+project(go2_mujoco_description)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY worlds urdf payload cad_skin DESTINATION share/${PROJECT_NAME})
+ament_package()

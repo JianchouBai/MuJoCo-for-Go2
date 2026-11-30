@@ -1,0 +1,44 @@
+{
+  "truth": [
+    0.965880185996141,
+    0.012074572513434367,
+    -0.215759758107106
+  ],
+  "estimated": [
+    0.7693571819570972,
+    0.03193878800684498,
+    -0.21101838274953907
+  ],
+  "map_points": 579,
+  "ground_points": 2233,
+  "path_poses": 13,
+  "path_messages": 23,
+  "moving_cmds": 32,
+  "last_cmd": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "last_moving_cmd_ns": 9580000000,
+  "first_stationary_after_ns": 9672000000,
+  "obstacle_frames": 142,
+  "clock": 10672000000,
+  "/funny_odom_publishers": [
+    "go2_navigation_base_state"
+  ],
+  "/livox/non_ground_publishers": [
+    "go2_navigation_base_state"
+  ],
+  "action_status": 4,
+  "ground_truth_goal_xy_m": [
+    1.0979394010563006,
+    -0.010445550125890525
+  ],
+  "final_error_xy_m": 0.13396563815395246,
+  "elapsed_sim_s": 5.46,
+  "goal_map_xyz_m": [
+    0.9,
+    0.0,
+    -0.3592175584693029
+  ]
+}

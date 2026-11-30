@@ -1,0 +1,59 @@
+<visuals>
+  <body name="base">
+    <geom name="cad_base_graphite" mesh="cad_base_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+    <geom name="cad_base_shell" mesh="cad_base_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_base_dark" mesh="cad_base_dark" rgba="0.188235 0.223529 0.243137 1" mass="0" class="visual" />
+  </body>
+  <body name="FL_hip">
+    <geom name="cad_fl_hip_shell" mesh="cad_fl_hip_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_fl_hip_graphite" mesh="cad_fl_hip_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+  </body>
+  <body name="FL_thigh">
+    <geom name="cad_fl_thigh_graphite" mesh="cad_fl_thigh_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+    <geom name="cad_fl_thigh_shell" mesh="cad_fl_thigh_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+  </body>
+  <body name="FL_calf">
+    <geom name="cad_fl_calf_graphite" mesh="cad_fl_calf_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+    <geom name="cad_fl_calf_shell" mesh="cad_fl_calf_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_fl_calf_dark" mesh="cad_fl_calf_dark" rgba="0.188235 0.223529 0.243137 1" mass="0" class="visual" />
+  </body>
+  <body name="FR_hip">
+    <geom name="cad_fr_hip_shell" mesh="cad_fr_hip_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_fr_hip_graphite" mesh="cad_fr_hip_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+  </body>
+  <body name="FR_thigh">
+    <geom name="cad_fr_thigh_graphite" mesh="cad_fr_thigh_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+    <geom name="cad_fr_thigh_shell" mesh="cad_fr_thigh_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+  </body>
+  <body name="FR_calf">
+    <geom name="cad_fr_calf_graphite" mesh="cad_fr_calf_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+    <geom name="cad_fr_calf_shell" mesh="cad_fr_calf_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_fr_calf_dark" mesh="cad_fr_calf_dark" rgba="0.188235 0.223529 0.243137 1" mass="0" class="visual" />
+  </body>
+  <body name="RL_hip">
+    <geom name="cad_rl_hip_shell" mesh="cad_rl_hip_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_rl_hip_graphite" mesh="cad_rl_hip_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+  </body>
+  <body name="RL_thigh">
+    <geom name="cad_rl_thigh_shell" mesh="cad_rl_thigh_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_rl_thigh_graphite" mesh="cad_rl_thigh_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+  </body>
+  <body name="RL_calf">
+    <geom name="cad_rl_calf_graphite" mesh="cad_rl_calf_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+    <geom name="cad_rl_calf_shell" mesh="cad_rl_calf_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_rl_calf_dark" mesh="cad_rl_calf_dark" rgba="0.188235 0.223529 0.243137 1" mass="0" class="visual" />
+  </body>
+  <body name="RR_hip">
+    <geom name="cad_rr_hip_shell" mesh="cad_rr_hip_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_rr_hip_graphite" mesh="cad_rr_hip_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+  </body>
+  <body name="RR_thigh">
+    <geom name="cad_rr_thigh_shell" mesh="cad_rr_thigh_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_rr_thigh_graphite" mesh="cad_rr_thigh_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+  </body>
+  <body name="RR_calf">
+    <geom name="cad_rr_calf_graphite" mesh="cad_rr_calf_graphite" rgba="0.317647 0.372549 0.396078 1" mass="0" class="visual" />
+    <geom name="cad_rr_calf_shell" mesh="cad_rr_calf_shell" rgba="0.666667 0.709804 0.713725 1" mass="0" class="visual" />
+    <geom name="cad_rr_calf_dark" mesh="cad_rr_calf_dark" rgba="0.188235 0.223529 0.243137 1" mass="0" class="visual" />
+  </body>
+</visuals>

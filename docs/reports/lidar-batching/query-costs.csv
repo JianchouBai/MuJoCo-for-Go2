@@ -1,0 +1,13 @@
+scene,backend,mode,environment mean ms/query,robot mean ms/query,environment sum ms/frame,robot sum ms/frame
+flat,cpu,timed,0.18087,0.1074,4.52173,1.52864
+flat,cpu,snapshot,3.37365,1.0491,3.37365,1.0491
+flat,gpu,timed,0.31012,0.35471,7.75296,5.04869
+flat,gpu,snapshot,0.43985,0.38237,0.43985,0.38237
+building,cpu,timed,0.32413,0.19175,8.10324,3.66879
+building,cpu,snapshot,6.27858,2.97169,6.27858,2.97169
+building,gpu,timed,0.28846,0.29886,7.21138,5.71827
+building,gpu,snapshot,0.4159,0.3723,0.4159,0.3723
+factory,cpu,timed,1.31738,0.1722,32.93461,4.13276
+factory,cpu,snapshot,27.85074,1.97996,27.85074,1.97996
+factory,gpu,timed,0.39922,0.32294,9.98059,7.75057
+factory,gpu,snapshot,0.82497,0.37011,0.82497,0.37011

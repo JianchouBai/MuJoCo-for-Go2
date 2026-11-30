@@ -1,0 +1,30 @@
+{
+  "flat": {
+    "frames": 2,
+    "returns": 4845,
+    "max_abs_coordinate_difference_m": 0.0,
+    "max_firing_time_difference_ns": 0,
+    "bitwise_identical_frames": 2
+  },
+  "factory": {
+    "frames": 2,
+    "returns": 8435,
+    "max_abs_coordinate_difference_m": 0.0,
+    "max_firing_time_difference_ns": 0,
+    "bitwise_identical_frames": 2
+  },
+  "building": {
+    "frames": 2,
+    "returns": 11788,
+    "max_abs_coordinate_difference_m": 0.0,
+    "max_firing_time_difference_ns": 0,
+    "bitwise_identical_frames": 2
+  },
+  "wall": {
+    "speed_m_s": 2.0,
+    "hits": 118,
+    "uncompensated_x_span_m": 0.05600166320800781,
+    "step_pose_max_residual_m": 1.1100769041760827e-06,
+    "firing_time_max_residual_m": 0.007990633239746359
+  }
+}

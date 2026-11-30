@@ -1,0 +1,32 @@
+/**:
+  ros__parameters:
+    robot_model: assembly
+    # To override the selected model's aperture, set mount_xyz (metres) or mount_rpy (radians)
+    # to a three-element double array in the base_link frame.
+    point_rate: 200000
+    lidar_backend: gpu
+    lidar_batch_ms: 40
+    scan_hz: 10
+    min_range: 0.1
+    max_range: 70.0
+    # Body-frame planar limits in m/s and yaw rate in rad/s. Timeout uses simulation time.
+    max_vx: 1.0
+    max_vy: 0.6
+    max_wz: 1.0
+    command_timeout_sec: 0.5
+    sensor_mode: timed
+    # Disable when robot_state_publisher provides the same configured sensor mounts.
+    publish_sensor_tf: true
+    publish_ground_truth_tf: false
+    # MID360 IMU site in the LiDAR frame, in metres and fixed-axis RPY radians.
+    imu_offset: [0.011, 0.02329, -0.04412]
+    imu_rpy: [0.0, 0.0, 0.0]
+    imu_frame: imu_link
+    imu_accel_unit: mps2
+    # Bias and per-sample white noise use rad/s and m/s² before output conversion.
+    gyro_bias: [0.0, 0.0, 0.0]
+    accel_bias: [0.0, 0.0, 0.0]
+    gyro_noise_std: [0.0, 0.0, 0.0]
+    accel_noise_std: [0.0, 0.0, 0.0]
+    range_noise_std: 0.0
+    sensor_seed: 0

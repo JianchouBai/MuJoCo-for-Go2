@@ -1,0 +1,12 @@
+/build/
+/install/
+/log/
+/.venv/
+/.assets/
+/.superpowers/
+/.wheelhouse/
+/.runtime/
+__pycache__/
+.pytest_cache/
+*.pyc
+/MUJOCO_LOG.TXT

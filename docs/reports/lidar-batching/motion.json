@@ -1,0 +1,1484 @@
+{
+  "hardware": "x86_64 WSL2 RTX 5060 Ti",
+  "simulator": "MuJoCo 3.9.0, Warp 1.11.0, ROS 2 Humble",
+  "renderer_probe": "D3D12 (NVIDIA GeForce RTX 5060 Ti)",
+  "renderer_probe_source": ".runtime/renderer.log (glxinfo -B)",
+  "warmup_wall_s": 4,
+  "observation_wall_s": 15,
+  "receiver_wall_clock": "CLOCK_MONOTONIC_RAW",
+  "rviz": false,
+  "measurement": "One run per condition. PC2 and CustomMsg use reliable QoS with full paired point and timestamp audit. IMU and /clock use best effort. Resource samples cover the simulator launch tree for CPU/RSS, excluding observer; GPU is device-wide. Axis convention of odometry poses: x,y,z in m then quaternion x,y,z,w. Absolute yaw travel sums absolute increments between odometry samples.",
+  "ramp_start": "building.xml home qpos first two entries changed to 0.25, 1.6 m. Terrain controller, forward command 0.45 m/s.",
+  "runs": {
+    "stand-A": {
+      "case": "A",
+      "backend": "cpu",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        -0.00485,
+        0.001374,
+        0.275651,
+        0.005623,
+        -0.004311,
+        -0.00318,
+        0.99997
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857,
+        0.001332,
+        0.275639,
+        0.005667,
+        -0.004294,
+        -0.003314,
+        0.999969
+      ],
+      "odom_xy_path_m": 4.3e-05,
+      "odom_abs_yaw_travel_rad": 0.000268,
+      "odom_height_range_m": [
+        0.275639,
+        0.275651
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1502,
+          "wall_hz": 100.112303,
+          "sim_hz": 100.013326
+        },
+        "/livox/points": {
+          "count": 151,
+          "wall_hz": 10.01677,
+          "sim_hz": 9.997171
+        },
+        "/livox/imu": {
+          "count": 3005,
+          "wall_hz": 200.356659,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 151,
+          "wall_hz": 10.01699,
+          "sim_hz": 9.997171
+        }
+      },
+      "rtf_from_clock": 1.00099,
+      "paired_wire_audit": {
+        "paired_scans": 151,
+        "sample_points_checked": 1262598,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93700000,
+          "max": 99380000,
+          "mean": 95656158.940397
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8361.576159,
+      "returns_per_sim_s": 83588.144555,
+      "cloud_arrival_ms": {
+        "count": 150,
+        "min": 54.937038,
+        "mean": 99.832585,
+        "median": 99.931905,
+        "p95": 101.26201,
+        "max": 111.517157
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 64.650071,
+        "cpu_peak_pct_one_core": 71.854801,
+        "rss_peak_MiB": 377.210938,
+        "gpu_mean_pct": 2.933333,
+        "gpu_peak_pct": 4.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1167.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-stand/01-factory-A"
+    },
+    "stand-B": {
+      "case": "B",
+      "backend": "gpu",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        -0.00485,
+        0.001373,
+        0.275651,
+        0.005624,
+        -0.00431,
+        -0.003183,
+        0.99997
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857,
+        0.001332,
+        0.275639,
+        0.005667,
+        -0.004294,
+        -0.003314,
+        0.999969
+      ],
+      "odom_xy_path_m": 4.2e-05,
+      "odom_abs_yaw_travel_rad": 0.000263,
+      "odom_height_range_m": [
+        0.275639,
+        0.275651
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1471,
+          "wall_hz": 98.013701,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 147,
+          "wall_hz": 9.764452,
+          "sim_hz": 10.001096
+        },
+        "/livox/imu": {
+          "count": 2941,
+          "wall_hz": 196.009148,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 147,
+          "wall_hz": 9.764525,
+          "sim_hz": 10.001096
+        }
+      },
+      "rtf_from_clock": 0.980137,
+      "paired_wire_audit": {
+        "paired_scans": 147,
+        "sample_points_checked": 1229159,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93700000,
+          "max": 99380000,
+          "mean": 95632074.829932
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8361.62585,
+      "returns_per_sim_s": 83630.671854,
+      "cloud_arrival_ms": {
+        "count": 146,
+        "min": 96.948366,
+        "mean": 102.4123,
+        "median": 100.203376,
+        "p95": 116.22688,
+        "max": 220.716995
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 78.776756,
+        "cpu_peak_pct_one_core": 92.340405,
+        "rss_peak_MiB": 634.082031,
+        "gpu_mean_pct": 13.0,
+        "gpu_peak_pct": 16.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1341.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-stand/02-factory-B"
+    },
+    "stand-E": {
+      "case": "E",
+      "backend": "gpu_optimized",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": 40,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        -0.00485,
+        0.001374,
+        0.275651,
+        0.005623,
+        -0.004311,
+        -0.00318,
+        0.99997
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857,
+        0.001332,
+        0.275639,
+        0.005667,
+        -0.004294,
+        -0.003314,
+        0.999969
+      ],
+      "odom_xy_path_m": 4.3e-05,
+      "odom_abs_yaw_travel_rad": 0.000268,
+      "odom_height_range_m": [
+        0.275639,
+        0.275651
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1505,
+          "wall_hz": 100.289591,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 151,
+          "wall_hz": 10.035742,
+          "sim_hz": 9.997171
+        },
+        "/livox/imu": {
+          "count": 3011,
+          "wall_hz": 200.718918,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 151,
+          "wall_hz": 10.035644,
+          "sim_hz": 9.997171
+        }
+      },
+      "rtf_from_clock": 1.002896,
+      "paired_wire_audit": {
+        "paired_scans": 151,
+        "sample_points_checked": 1262598,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93700000,
+          "max": 99380000,
+          "mean": 95656158.940397
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8361.576159,
+      "returns_per_sim_s": 83588.144555,
+      "cloud_arrival_ms": {
+        "count": 150,
+        "min": 45.832161,
+        "mean": 99.643851,
+        "median": 100.00193,
+        "p95": 101.171953,
+        "max": 103.394812
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 32.194761,
+        "cpu_peak_pct_one_core": 40.002492,
+        "rss_peak_MiB": 650.839844,
+        "gpu_mean_pct": 4.266667,
+        "gpu_peak_pct": 6.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1370.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-stand/03-factory-E"
+    },
+    "forward-A": {
+      "case": "A",
+      "backend": "cpu",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.35,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        1.138661,
+        -0.062929,
+        0.293766,
+        0.025554,
+        0.009658,
+        -0.130601,
+        0.991059
+      ],
+      "last_odom_xyz_xyzw": [
+        4.517298,
+        -2.649093,
+        0.28796,
+        0.020366,
+        0.000211,
+        -0.593138,
+        0.804843
+      ],
+      "odom_xy_path_m": 4.488735,
+      "odom_abs_yaw_travel_rad": 1.408883,
+      "odom_height_range_m": [
+        0.27846,
+        0.301815
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1503,
+          "wall_hz": 100.205081,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 151,
+          "wall_hz": 10.01918,
+          "sim_hz": 9.997494
+        },
+        "/livox/imu": {
+          "count": 3006,
+          "wall_hz": 200.357511,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 151,
+          "wall_hz": 10.019466,
+          "sim_hz": 9.997494
+        }
+      },
+      "rtf_from_clock": 1.002051,
+      "paired_wire_audit": {
+        "paired_scans": 151,
+        "sample_points_checked": 1160453,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93460000,
+          "max": 99280000,
+          "mean": 95398675.496689
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 7685.119205,
+      "returns_per_sim_s": 76793.683717,
+      "cloud_arrival_ms": {
+        "count": 150,
+        "min": 58.584668,
+        "mean": 99.808565,
+        "median": 100.011168,
+        "p95": 101.058384,
+        "max": 112.387111
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 62.853202,
+        "cpu_peak_pct_one_core": 72.083932,
+        "rss_peak_MiB": 378.796875,
+        "gpu_mean_pct": 2.8,
+        "gpu_peak_pct": 4.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1168.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-forward/01-factory-A"
+    },
+    "forward-B": {
+      "case": "B",
+      "backend": "gpu",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.35,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        1.117352,
+        -0.056008,
+        0.281999,
+        0.017463,
+        0.01392,
+        -0.129695,
+        0.991302
+      ],
+      "last_odom_xyz_xyzw": [
+        4.482621,
+        -2.580805,
+        0.29016,
+        0.010285,
+        0.006422,
+        -0.58349,
+        0.81203
+      ],
+      "odom_xy_path_m": 4.434113,
+      "odom_abs_yaw_travel_rad": 1.386854,
+      "odom_height_range_m": [
+        0.27846,
+        0.301815
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1488,
+          "wall_hz": 99.159083,
+          "sim_hz": 99.986552
+        },
+        "/livox/points": {
+          "count": 148,
+          "wall_hz": 9.8946,
+          "sim_hz": 9.998517
+        },
+        "/livox/imu": {
+          "count": 2977,
+          "wall_hz": 198.436301,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 148,
+          "wall_hz": 9.894575,
+          "sim_hz": 9.998517
+        }
+      },
+      "rtf_from_clock": 0.991724,
+      "paired_wire_audit": {
+        "paired_scans": 148,
+        "sample_points_checked": 1137979,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93460000,
+          "max": 99280000,
+          "mean": 95363682.432432
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 7689.047297,
+      "returns_per_sim_s": 76840.305315,
+      "cloud_arrival_ms": {
+        "count": 147,
+        "min": 97.20733,
+        "mean": 101.065231,
+        "median": 100.201197,
+        "p95": 105.47187,
+        "max": 142.972701
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 72.988218,
+        "cpu_peak_pct_one_core": 86.085759,
+        "rss_peak_MiB": 657.96875,
+        "gpu_mean_pct": 11.466667,
+        "gpu_peak_pct": 14.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1348.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-forward/02-factory-B"
+    },
+    "forward-E": {
+      "case": "E",
+      "backend": "gpu_optimized",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": 40,
+      "motion_command": {
+        "vx_m_s": 0.35,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        1.13961,
+        -0.092456,
+        0.294305,
+        0.022775,
+        0.00584,
+        -0.141541,
+        0.989653
+      ],
+      "last_odom_xyz_xyzw": [
+        4.466869,
+        -2.643273,
+        0.289804,
+        0.011179,
+        0.008989,
+        -0.590901,
+        0.806617
+      ],
+      "odom_xy_path_m": 4.414596,
+      "odom_abs_yaw_travel_rad": 1.371847,
+      "odom_height_range_m": [
+        0.275941,
+        0.30237
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1488,
+          "wall_hz": 99.202544,
+          "sim_hz": 100.013452
+        },
+        "/livox/points": {
+          "count": 148,
+          "wall_hz": 9.89069,
+          "sim_hz": 10.002368
+        },
+        "/livox/imu": {
+          "count": 2976,
+          "wall_hz": 198.369352,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 148,
+          "wall_hz": 9.890839,
+          "sim_hz": 10.002368
+        }
+      },
+      "rtf_from_clock": 0.991892,
+      "paired_wire_audit": {
+        "paired_scans": 148,
+        "sample_points_checked": 1138830,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93480000,
+          "max": 99260000,
+          "mean": 95435945.945946
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 7694.797297,
+      "returns_per_sim_s": 76942.160457,
+      "cloud_arrival_ms": {
+        "count": 147,
+        "min": 95.693181,
+        "mean": 101.105185,
+        "median": 100.111224,
+        "p95": 104.404688,
+        "max": 175.472638
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 41.123929,
+        "cpu_peak_pct_one_core": 66.017556,
+        "rss_peak_MiB": 636.363281,
+        "gpu_mean_pct": 6.733333,
+        "gpu_peak_pct": 12.0,
+        "gpu_memory_activity_mean_pct": 1.4,
+        "gpu_vram_peak_MiB": 1385.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-forward/03-factory-E"
+    },
+    "turn-A": {
+      "case": "A",
+      "backend": "cpu",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.5
+      },
+      "first_odom_xyz_xyzw": [
+        0.023162,
+        0.058569,
+        0.296089,
+        0.016117,
+        -0.002144,
+        0.586458,
+        0.809816
+      ],
+      "last_odom_xyz_xyzw": [
+        0.006936,
+        -0.002777,
+        0.284391,
+        -0.007245,
+        0.010309,
+        -0.037067,
+        -0.999233
+      ],
+      "odom_xy_path_m": 0.612969,
+      "odom_abs_yaw_travel_rad": 5.103911,
+      "odom_height_range_m": [
+        0.27465,
+        0.297758
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1493,
+          "wall_hz": 99.494544,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 150,
+          "wall_hz": 9.943001,
+          "sim_hz": 10.000752
+        },
+        "/livox/imu": {
+          "count": 2986,
+          "wall_hz": 199.053294,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 150,
+          "wall_hz": 9.943138,
+          "sim_hz": 10.000752
+        }
+      },
+      "rtf_from_clock": 0.994945,
+      "paired_wire_audit": {
+        "paired_scans": 150,
+        "sample_points_checked": 1262861,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93660000,
+          "max": 99535000,
+          "mean": 95844266.666667
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8419.073333,
+      "returns_per_sim_s": 84209.954037,
+      "cloud_arrival_ms": {
+        "count": 149,
+        "min": 73.337087,
+        "mean": 100.573259,
+        "median": 100.01343,
+        "p95": 103.385273,
+        "max": 131.983786
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 65.05243,
+        "cpu_peak_pct_one_core": 75.892842,
+        "rss_peak_MiB": 377.808594,
+        "gpu_mean_pct": 2.666667,
+        "gpu_peak_pct": 5.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1166.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-turn/01-factory-A"
+    },
+    "turn-B": {
+      "case": "B",
+      "backend": "gpu",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.5
+      },
+      "first_odom_xyz_xyzw": [
+        0.022146,
+        0.051964,
+        0.288664,
+        0.014635,
+        -0.001531,
+        0.569893,
+        0.821587
+      ],
+      "last_odom_xyz_xyzw": [
+        0.003636,
+        -0.006113,
+        0.294032,
+        -0.008648,
+        0.010605,
+        -0.024004,
+        -0.999618
+      ],
+      "odom_xy_path_m": 0.615584,
+      "odom_abs_yaw_travel_rad": 5.118334,
+      "odom_height_range_m": [
+        0.27465,
+        0.297758
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1500,
+          "wall_hz": 99.941856,
+          "sim_hz": 100.013344
+        },
+        "/livox/points": {
+          "count": 150,
+          "wall_hz": 9.960428,
+          "sim_hz": 10.002027
+        },
+        "/livox/imu": {
+          "count": 2998,
+          "wall_hz": 199.863773,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 150,
+          "wall_hz": 9.960606,
+          "sim_hz": 10.002027
+        }
+      },
+      "rtf_from_clock": 0.999285,
+      "paired_wire_audit": {
+        "paired_scans": 150,
+        "sample_points_checked": 1262896,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93660000,
+          "max": 99535000,
+          "mean": 95806566.666667
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8419.306667,
+      "returns_per_sim_s": 84211.430773,
+      "cloud_arrival_ms": {
+        "count": 149,
+        "min": 97.145971,
+        "mean": 100.39729,
+        "median": 100.021134,
+        "p95": 102.463767,
+        "max": 116.607232
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 68.777736,
+        "cpu_peak_pct_one_core": 77.985022,
+        "rss_peak_MiB": 634.261719,
+        "gpu_mean_pct": 11.0,
+        "gpu_peak_pct": 14.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1335.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-turn/02-factory-B"
+    },
+    "turn-E": {
+      "case": "E",
+      "backend": "gpu_optimized",
+      "world": "factory",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": 40,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.5
+      },
+      "first_odom_xyz_xyzw": [
+        0.022589,
+        0.059622,
+        0.291561,
+        0.017205,
+        -0.002422,
+        0.589246,
+        0.807767
+      ],
+      "last_odom_xyz_xyzw": [
+        0.006854,
+        0.002609,
+        0.286455,
+        -0.009675,
+        0.000585,
+        -0.060762,
+        -0.998105
+      ],
+      "odom_xy_path_m": 0.617299,
+      "odom_abs_yaw_travel_rad": 5.144599,
+      "odom_height_range_m": [
+        0.27465,
+        0.297758
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1505,
+          "wall_hz": 100.277629,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 151,
+          "wall_hz": 10.027456,
+          "sim_hz": 9.997854
+        },
+        "/livox/imu": {
+          "count": 3008,
+          "wall_hz": 200.552394,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 151,
+          "wall_hz": 10.027449,
+          "sim_hz": 9.997854
+        }
+      },
+      "rtf_from_clock": 1.002776,
+      "paired_wire_audit": {
+        "paired_scans": 151,
+        "sample_points_checked": 1271260,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93660000,
+          "max": 99535000,
+          "mean": 95830198.675497
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8418.940397,
+      "returns_per_sim_s": 84184.128474,
+      "cloud_arrival_ms": {
+        "count": 150,
+        "min": 58.714296,
+        "mean": 99.726187,
+        "median": 99.963054,
+        "p95": 101.040379,
+        "max": 102.542575
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 30.198689,
+        "cpu_peak_pct_one_core": 35.995807,
+        "rss_peak_MiB": 638.429688,
+        "gpu_mean_pct": 3.5,
+        "gpu_peak_pct": 5.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1364.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-turn/03-factory-E"
+    },
+    "ramp-A": {
+      "case": "A",
+      "backend": "cpu",
+      "world": "building_ramp",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "terrain",
+      "physics_step_ms": 5,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.45,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        1.767288,
+        1.560053,
+        0.434262,
+        -0.002451,
+        -0.097571,
+        -0.022659,
+        0.994968
+      ],
+      "last_odom_xyz_xyzw": [
+        7.655343,
+        1.151722,
+        1.142192,
+        -0.006362,
+        -0.096288,
+        -0.061234,
+        0.993448
+      ],
+      "odom_xy_path_m": 5.917198,
+      "odom_abs_yaw_travel_rad": 0.607736,
+      "odom_height_range_m": [
+        0.434262,
+        1.14437
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1497,
+          "wall_hz": 99.742321,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 150,
+          "wall_hz": 9.979988,
+          "sim_hz": 9.992435
+        },
+        "/livox/imu": {
+          "count": 2995,
+          "wall_hz": 199.620974,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 150,
+          "wall_hz": 9.980482,
+          "sim_hz": 9.992435
+        }
+      },
+      "rtf_from_clock": 0.997423,
+      "paired_wire_audit": {
+        "paired_scans": 150,
+        "sample_points_checked": 1551542,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 71400000,
+          "max": 98780000,
+          "mean": 80052400.0
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 10343.613333,
+      "returns_per_sim_s": 103267.526329,
+      "cloud_arrival_ms": {
+        "count": 149,
+        "min": 55.274283,
+        "mean": 100.200521,
+        "median": 100.071305,
+        "p95": 101.526585,
+        "max": 140.359005
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 46.328683,
+        "cpu_peak_pct_one_core": 61.904167,
+        "rss_peak_MiB": 377.546875,
+        "gpu_mean_pct": 2.466667,
+        "gpu_peak_pct": 4.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1172.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-ramp/01-ramp-A"
+    },
+    "ramp-B": {
+      "case": "B",
+      "backend": "gpu",
+      "world": "building_ramp",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "terrain",
+      "physics_step_ms": 5,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.45,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        1.759746,
+        1.560739,
+        0.433118,
+        -0.003888,
+        -0.096682,
+        -0.02177,
+        0.99507
+      ],
+      "last_odom_xyz_xyzw": [
+        7.647423,
+        1.152887,
+        1.142229,
+        -0.006523,
+        -0.097701,
+        -0.061449,
+        0.993296
+      ],
+      "odom_xy_path_m": 5.916766,
+      "odom_abs_yaw_travel_rad": 0.609393,
+      "odom_height_range_m": [
+        0.433118,
+        1.14437
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1497,
+          "wall_hz": 99.79173,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 150,
+          "wall_hz": 9.971348,
+          "sim_hz": 9.992435
+        },
+        "/livox/imu": {
+          "count": 2996,
+          "wall_hz": 199.702242,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 150,
+          "wall_hz": 9.971445,
+          "sim_hz": 9.992435
+        }
+      },
+      "rtf_from_clock": 0.997917,
+      "paired_wire_audit": {
+        "paired_scans": 150,
+        "sample_points_checked": 1551542,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 71400000,
+          "max": 98780000,
+          "mean": 80052400.0
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 10343.613333,
+      "returns_per_sim_s": 103267.526329,
+      "cloud_arrival_ms": {
+        "count": 149,
+        "min": 71.662306,
+        "mean": 100.287347,
+        "median": 99.997958,
+        "p95": 102.048757,
+        "max": 134.013614
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 64.451242,
+        "cpu_peak_pct_one_core": 72.98667,
+        "rss_peak_MiB": 635.410156,
+        "gpu_mean_pct": 7.071429,
+        "gpu_peak_pct": 9.0,
+        "gpu_memory_activity_mean_pct": 1.0,
+        "gpu_vram_peak_MiB": 1400.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-ramp/02-ramp-B"
+    },
+    "ramp-E": {
+      "case": "E",
+      "backend": "gpu_optimized",
+      "world": "building_ramp",
+      "gui": false,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "terrain",
+      "physics_step_ms": 5,
+      "lidar_batch_ms": 40,
+      "motion_command": {
+        "vx_m_s": 0.45,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        1.763312,
+        1.569081,
+        0.433723,
+        -0.004444,
+        -0.096951,
+        -0.015382,
+        0.99516
+      ],
+      "last_odom_xyz_xyzw": [
+        7.688336,
+        1.256375,
+        1.145205,
+        -0.003874,
+        -0.096867,
+        -0.054706,
+        0.993785
+      ],
+      "odom_xy_path_m": 5.947334,
+      "odom_abs_yaw_travel_rad": 0.617533,
+      "odom_height_range_m": [
+        0.433723,
+        1.145531
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1510,
+          "wall_hz": 100.640491,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 151,
+          "wall_hz": 10.06351,
+          "sim_hz": 9.993324
+        },
+        "/livox/imu": {
+          "count": 3021,
+          "wall_hz": 201.42988,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 151,
+          "wall_hz": 10.06397,
+          "sim_hz": 9.993324
+        }
+      },
+      "rtf_from_clock": 1.006405,
+      "paired_wire_audit": {
+        "paired_scans": 151,
+        "sample_points_checked": 1565254,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 71440000,
+          "max": 98780000,
+          "mean": 80395894.039735
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 10365.92053,
+      "returns_per_sim_s": 103502.593601,
+      "cloud_arrival_ms": {
+        "count": 150,
+        "min": 2.787719,
+        "mean": 99.368907,
+        "median": 100.024759,
+        "p95": 101.272537,
+        "max": 106.991353
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 33.99707,
+        "cpu_peak_pct_one_core": 42.95423,
+        "rss_peak_MiB": 637.449219,
+        "gpu_mean_pct": 3.666667,
+        "gpu_peak_pct": 12.0,
+        "gpu_memory_activity_mean_pct": 1.133333,
+        "gpu_vram_peak_MiB": 1380.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-ramp/03-ramp-E"
+    },
+    "gui-A": {
+      "case": "A",
+      "backend": "cpu",
+      "world": "factory",
+      "gui": true,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004843,
+        0.001402,
+        0.275659,
+        0.005595,
+        -0.004321,
+        -0.003103,
+        0.99997
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857,
+        0.001332,
+        0.275639,
+        0.005667,
+        -0.004294,
+        -0.003314,
+        0.999969
+      ],
+      "odom_xy_path_m": 7.1e-05,
+      "odom_abs_yaw_travel_rad": 0.000423,
+      "odom_height_range_m": [
+        0.275639,
+        0.275659
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1322,
+          "wall_hz": 88.089758,
+          "sim_hz": 99.984862
+        },
+        "/livox/points": {
+          "count": 132,
+          "wall_hz": 8.784054,
+          "sim_hz": 9.999969
+        },
+        "/livox/imu": {
+          "count": 2643,
+          "wall_hz": 176.167871,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 132,
+          "wall_hz": 8.784,
+          "sim_hz": 9.999969
+        }
+      },
+      "rtf_from_clock": 0.881031,
+      "paired_wire_audit": {
+        "paired_scans": 132,
+        "sample_points_checked": 1103877,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93700000,
+          "max": 99380000,
+          "mean": 95572878.787879
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8362.704545,
+      "returns_per_sim_s": 83624.782825,
+      "cloud_arrival_ms": {
+        "count": 131,
+        "min": 98.556874,
+        "mean": 113.842654,
+        "median": 111.974715,
+        "p95": 124.419129,
+        "max": 141.167109
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 67.795173,
+        "cpu_peak_pct_one_core": 74.083147,
+        "rss_peak_MiB": 522.824219,
+        "gpu_mean_pct": 5.466667,
+        "gpu_peak_pct": 7.0,
+        "gpu_memory_activity_mean_pct": 2.0,
+        "gpu_vram_peak_MiB": 1304.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-gui/01-factory-A"
+    },
+    "gui-B": {
+      "case": "B",
+      "backend": "gpu",
+      "world": "factory",
+      "gui": true,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": null,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004843,
+        0.001405,
+        0.27566,
+        0.005592,
+        -0.004323,
+        -0.003094,
+        0.99997
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857,
+        0.001332,
+        0.275639,
+        0.005667,
+        -0.004294,
+        -0.003314,
+        0.999969
+      ],
+      "odom_xy_path_m": 7.4e-05,
+      "odom_abs_yaw_travel_rad": 0.000441,
+      "odom_height_range_m": [
+        0.275639,
+        0.27566
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1313,
+          "wall_hz": 87.486644,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 131,
+          "wall_hz": 8.717478,
+          "sim_hz": 9.998908
+        },
+        "/livox/imu": {
+          "count": 2625,
+          "wall_hz": 174.943412,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 131,
+          "wall_hz": 8.717097,
+          "sim_hz": 9.998908
+        }
+      },
+      "rtf_from_clock": 0.874866,
+      "paired_wire_audit": {
+        "paired_scans": 131,
+        "sample_points_checked": 1095489,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 0,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93700000,
+          "max": 99380000,
+          "mean": 95587022.900763
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8362.51145,
+      "returns_per_sim_s": 83613.943708,
+      "cloud_arrival_ms": {
+        "count": 130,
+        "min": 95.071474,
+        "mean": 114.712075,
+        "median": 112.710667,
+        "p95": 128.224818,
+        "max": 146.614292
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 75.190655,
+        "cpu_peak_pct_one_core": 82.424829,
+        "rss_peak_MiB": 783.644531,
+        "gpu_mean_pct": 13.533333,
+        "gpu_peak_pct": 15.0,
+        "gpu_memory_activity_mean_pct": 2.0,
+        "gpu_vram_peak_MiB": 1474.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-gui/02-factory-B"
+    },
+    "gui-E": {
+      "case": "E",
+      "backend": "gpu_optimized",
+      "world": "factory",
+      "gui": true,
+      "scan_hz": 10,
+      "point_rate_per_sim_s": 200000,
+      "controller": "default",
+      "physics_step_ms": 4,
+      "lidar_batch_ms": 40,
+      "motion_command": {
+        "vx_m_s": 0.0,
+        "yaw_rad_s": 0.0
+      },
+      "first_odom_xyz_xyzw": [
+        -0.004845,
+        0.001396,
+        0.275657,
+        0.005601,
+        -0.004319,
+        -0.00312,
+        0.99997
+      ],
+      "last_odom_xyz_xyzw": [
+        -0.004857,
+        0.001332,
+        0.275639,
+        0.005667,
+        -0.004294,
+        -0.003314,
+        0.999969
+      ],
+      "odom_xy_path_m": 6.5e-05,
+      "odom_abs_yaw_travel_rad": 0.00039,
+      "odom_height_range_m": [
+        0.275639,
+        0.275657
+      ],
+      "topics": {
+        "/clock": {
+          "count": 1337,
+          "wall_hz": 89.095521,
+          "sim_hz": 100.0
+        },
+        "/livox/points": {
+          "count": 134,
+          "wall_hz": 8.886544,
+          "sim_hz": 9.99776
+        },
+        "/livox/imu": {
+          "count": 2674,
+          "wall_hz": 178.301322,
+          "sim_hz": 200.0
+        },
+        "/livox/lidar": {
+          "count": 133,
+          "wall_hz": 8.884817,
+          "sim_hz": 9.996713
+        }
+      },
+      "rtf_from_clock": 0.890955,
+      "paired_wire_audit": {
+        "paired_scans": 133,
+        "sample_points_checked": 1112182,
+        "checks_failed": 0,
+        "examples": [],
+        "unpaired_stamps": 1,
+        "interior_unpaired": 0,
+        "scan_offset_span_ns": {
+          "min": 93700000,
+          "max": 99380000,
+          "mean": 95601503.759398
+        }
+      },
+      "missing_scan_slots": 0,
+      "repeated_or_reversed_scan_slots": 0,
+      "points_per_scan_mean": 8362.485075,
+      "returns_per_sim_s": 83602.395854,
+      "cloud_arrival_ms": {
+        "count": 133,
+        "min": 99.281531,
+        "mean": 112.529679,
+        "median": 109.51072,
+        "p95": 124.008453,
+        "max": 155.012606
+      },
+      "resources": {
+        "cpu_mean_pct_one_core": 41.272329,
+        "cpu_peak_pct_one_core": 63.277904,
+        "rss_peak_MiB": 814.992188,
+        "gpu_mean_pct": 6.666667,
+        "gpu_peak_pct": 10.0,
+        "gpu_memory_activity_mean_pct": 1.866667,
+        "gpu_vram_peak_MiB": 1535.0,
+        "emc_pct": null
+      },
+      "raw_dir": ".runtime/final-gui/03-factory-E"
+    }
+  }
+}

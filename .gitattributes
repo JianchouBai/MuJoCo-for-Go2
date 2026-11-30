@@ -1,0 +1,3 @@
+third_party/*-LICENSE whitespace=-blank-at-eof
+src/livox_ros_driver2/LICENSE.txt -whitespace
+src/livox_ros_driver2/msg/*.msg whitespace=-blank-at-eof

@@ -1,0 +1,158 @@
+{
+  "simulation": {
+    "wall_duration_s": 15.036007777000123,
+    "rtf": 1.001552279338612,
+    "topics": {
+      "/clock": {
+        "count": 1503,
+        "total_hits": 0,
+        "sim_hz": 100.0,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 100.1552279338612,
+        "hits_per_wall_s": 0.0
+      },
+      "/livox/points": {
+        "count": 300,
+        "total_hits": 722532,
+        "sim_hz": 19.96719770063361,
+        "hits_per_sim_s": 48085.01885865094,
+        "wall_hz": 19.9961261564986,
+        "hits_per_wall_s": 48154.68438541516
+      },
+      "/livox/lidar": {
+        "count": 301,
+        "total_hits": 0,
+        "sim_hz": 19.99516783444001,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 20.036965556572422,
+        "hits_per_wall_s": 0.0
+      },
+      "/livox/imu": {
+        "count": 3008,
+        "total_hits": 0,
+        "sim_hz": 200.0,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 200.37565572323612,
+        "hits_per_wall_s": 0.0
+      },
+      "/joint_states": {
+        "count": 752,
+        "total_hits": 0,
+        "sim_hz": 50.0,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 50.07299668793957,
+        "hits_per_wall_s": 0.0
+      },
+      "/ground_truth/odom": {
+        "count": 752,
+        "total_hits": 0,
+        "sim_hz": 50.0,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 50.07206393109966,
+        "hits_per_wall_s": 0.0
+      }
+    },
+    "process_summary": {
+      "samples": 15,
+      "mean_cpu_percent_one_core": 74.84926608039399,
+      "peak_cpu_percent_one_core": 75.98366609527397,
+      "peak_rss_sum_B": 374636544
+    },
+    "gpu_load_percent": {
+      "samples": 14,
+      "mean": 0.7857142857142857,
+      "max": 11
+    },
+    "host": {
+      "free_bytes": "total        used        free      shared  buff/cache   available\nMem:     32188461056  6623592448 14288584704   140013568 11276283904 25013768192\nSwap:    16094199808           0 16094199808",
+      "df_bytes": "Filesystem        1B-blocks         Used   Available Use% Mounted on\n/dev/nvme0n1p1 249366470656 221234290688 15390461952  94% /",
+      "du_allocated_bytes": "210993152\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/.venv\n35766272\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/.assets\n278528\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/src\n5959680\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/build\n1478656\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/install\n2469888\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/log"
+    }
+  },
+  "closed_loop": {
+    "wall_duration_s": 15.026532428000792,
+    "rtf": 1.0004113104980283,
+    "topics": {
+      "/clock": {
+        "count": 1502,
+        "total_hits": 0,
+        "sim_hz": 100.0133262260128,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 100.0544627570323,
+        "hits_per_wall_s": 0.0
+      },
+      "/livox/points": {
+        "count": 300,
+        "total_hits": 819560,
+        "sim_hz": 19.97670275501447,
+        "hits_per_sim_s": 54589.91470482417,
+        "wall_hz": 19.991009945212674,
+        "hits_per_wall_s": 54629.01166202295
+      },
+      "/livox/lidar": {
+        "count": 300,
+        "total_hits": 0,
+        "sim_hz": 19.97670275501447,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 19.989915854956973,
+        "hits_per_wall_s": 0.0
+      },
+      "/livox/imu": {
+        "count": 3003,
+        "total_hits": 0,
+        "sim_hz": 200.0,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 200.16332457821974,
+        "hits_per_wall_s": 0.0
+      },
+      "/joint_states": {
+        "count": 751,
+        "total_hits": 0,
+        "sim_hz": 50.0,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 50.05779412275165,
+        "hits_per_wall_s": 0.0
+      },
+      "/ground_truth/odom": {
+        "count": 751,
+        "total_hits": 0,
+        "sim_hz": 50.0,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 50.05673357768287,
+        "hits_per_wall_s": 0.0
+      },
+      "/funny_odom": {
+        "count": 300,
+        "total_hits": 0,
+        "sim_hz": 19.97670275501447,
+        "hits_per_sim_s": 0.0,
+        "wall_hz": 19.97188025387884,
+        "hits_per_wall_s": 0.0
+      }
+    },
+    "process_summary": {
+      "samples": 15,
+      "mean_cpu_percent_one_core": 255.16523822750278,
+      "peak_cpu_percent_one_core": 366.114420778067,
+      "peak_rss_sum_B": 971370496
+    },
+    "gpu_load_percent": {
+      "samples": 14,
+      "mean": 0.7857142857142857,
+      "max": 11
+    },
+    "host": {
+      "free_bytes": "total        used        free      shared  buff/cache   available\nMem:     32188461056  6967324672 13942681600   142950400 11278454784 24667099136\nSwap:    16094199808           0 16094199808",
+      "df_bytes": "Filesystem        1B-blocks         Used   Available Use% Mounted on\n/dev/nvme0n1p1 249366470656 221234032640 15390720000  94% /",
+      "du_allocated_bytes": "210993152\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/.venv\n35766272\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/.assets\n278528\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/src\n5959680\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/build\n1478656\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/install\n2469888\t/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim/log"
+    }
+  },
+  "inference": {
+    "backend": "OpenCV DNN CPU",
+    "warmup_calls": 10,
+    "measured_calls": 500,
+    "median_ms": 0.208814,
+    "p95_ms": 0.2511442,
+    "max_ms": 0.423898
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "headless": {
+    "calls": {
+      "clearance": 2162,
+      "physics_and_policy": 2162,
+      "lidar": 2162,
+      "tick": 2162,
+      "pack_clouds": 86,
+      "publish_clouds": 86
+    },
+    "ms": {
+      "clearance": 63.28805,
+      "physics_and_policy": 530.383061,
+      "lidar": 452.39914,
+      "tick": 1944.31466,
+      "pack_clouds": 27.526096,
+      "publish_clouds": 55.519087
+    }
+  },
+  "gui": {
+    "calls": {
+      "clearance": 1872,
+      "physics_and_policy": 1872,
+      "lidar": 1872,
+      "tick": 1872,
+      "render": 194,
+      "pack_clouds": 74,
+      "publish_clouds": 74
+    },
+    "ms": {
+      "clearance": 64.528415,
+      "physics_and_policy": 538.025558,
+      "lidar": 440.705208,
+      "tick": 3224.901797,
+      "render": 1185.201823,
+      "pack_clouds": 26.598962,
+      "publish_clouds": 53.295989
+    }
+  },
+  "method": "Independent factory GPU optimized 40 ms ROS launch, ignore first 500 timer callbacks. Wrap individual methods with CLOCK_MONOTONIC_RAW; tick contains all other measurements, publish_clouds includes pack_clouds, physics_and_policy includes mj_forward. Counts include the end of observer warm-up and process shutdown. Renderer uses the normal production budget."
+}
