@@ -12,12 +12,32 @@ from .payload import add_payload, rpy_quat, vector3
 from .ros_interface import STEP_NS
 
 
+def _set_spawn_pose(model, x, y, z, yaw):
+    home = model.key("home").qpos
+    for axis, value in enumerate((x, y, z)):
+        if value is not None:
+            if not np.isfinite(value):
+                raise ValueError(f"spawn_{'xyz'[axis]} must be finite")
+            home[axis] = value
+    if yaw is not None:
+        if not np.isfinite(yaw):
+            raise ValueError("spawn_yaw must be finite")
+        # Rotate about world Z so a custom home's roll and pitch survive the heading override.
+        orientation = home[3:7].copy()
+        w, qx, qy, qz = orientation
+        heading = np.arctan2(2 * (w * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz))
+        half_turn = (yaw - heading) / 2
+        turn = [np.cos(half_turn), 0., 0., np.sin(half_turn)]
+        mujoco.mju_mulQuat(home[3:7], turn, orientation)
+
+
 class Simulation:
     def __init__(self, assets: Path, world: Path, mount_xyz=None, mount_rpy=None, *,
                  point_rate=200000, scan_hz=10, min_range=0.1, max_range=70.0,
                  imu_offset=(.011, .02329, -.04412), imu_rpy=(0, 0, 0),
                  range_noise_std=0., sensor_seed=0, controller="default", lidar_backend="cpu",
-                 lidar_batch_ms=40, payload_dir=None):
+                 lidar_batch_ms=40, payload_dir=None,
+                 spawn_x=None, spawn_y=None, spawn_z=None, spawn_yaw=None):
         assets = Path(assets).resolve()
         xml = ET.parse(world)
         include = xml.find("include[@file='models/unitree_go2/go2_mjx.xml']")
@@ -85,6 +105,7 @@ class Simulation:
             self._first_update = 4
         else:
             raise ValueError(f"Unknown Go2 controller {controller!r}; choose default or terrain")
+        _set_spawn_pose(self.model, spawn_x, spawn_y, spawn_z, spawn_yaw)
         self.decimation = 20_000_000 // self.step_ns
         self.data = mujoco.MjData(self.model)
         self.extensions = SiteSensors(self.model, self.step_ns)

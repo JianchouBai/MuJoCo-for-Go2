@@ -30,6 +30,31 @@ def test_factory_loads_from_another_directory_with_flat_home(monkeypatch, tmp_pa
     np.testing.assert_array_equal(factory.data.ctrl, flat.data.ctrl)
 
 
+def test_factory_spawn_is_used_at_startup_and_reset():
+    sim = Simulation(ASSETS, WORLDS / 'factory.xml', spawn_x=-24., spawn_y=-10.,
+                     spawn_z=.4, spawn_yaw=np.pi / 2)
+    expected = [-24., -10., .4, np.sqrt(.5), 0., 0., np.sqrt(.5)]
+    np.testing.assert_allclose(sim.data.qpos[:7], expected, atol=1e-12)
+    sim.step((0., 0., 0.))
+    sim.data.qpos[:3] = (1., 2., 3.)
+    sim.reset()
+    np.testing.assert_allclose(sim.data.qpos[:7], expected, atol=1e-12)
+    np.testing.assert_allclose(sim.data.qpos[7:], sim.data.ctrl)
+
+
+def test_partial_spawn_keeps_scene_height_and_tilt(tmp_path):
+    # Custom home starts at yaw 90 degrees and roll 90 degrees (wxyz below).
+    world = ET.parse(WORLDS / 'flat.xml')
+    home = world.find("keyframe/key[@name='home']")
+    joints = home.get('qpos').split()[7:]
+    home.set('qpos', ' '.join(['5', '6', '2', '.5', '.5', '.5', '.5', *joints]))
+    path = tmp_path / 'custom.xml'
+    world.write(path)
+    sim = Simulation(ASSETS, path, spawn_y=0., spawn_yaw=0.)
+    np.testing.assert_allclose(sim.data.qpos[:7], [5., 0., 2., np.sqrt(.5), np.sqrt(.5), 0., 0.],
+                               atol=1e-12)
+
+
 def test_custom_world_keeps_working_directory_mesh_lookup(monkeypatch, tmp_path):
     world_dir = tmp_path / 'scenes'
     world_dir.mkdir()

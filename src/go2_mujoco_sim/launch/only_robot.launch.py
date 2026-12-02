@@ -16,22 +16,27 @@ from launch_ros.substitutions import FindPackageShare
 
 # Empty launch arguments leave corresponding values in params_file in effect.
 OPTIONAL_PARAMS = {
-    'robot_model': (str, 'Select the CAD assembly with MID-360 (default) or the stock Go2'),
-    'gui_fps': (int, 'Maximum MuJoCo window refresh rate in frames per wall second'),
-    'lidar_backend': (str, 'MID360 raycasting backend: gpu (default), gpu_optimized or cpu'),
-    'lidar_batch_ms': (int, 'GPU optimized timed scan batch window in simulation milliseconds'),
-    'sensor_mode': (str, 'timed (default) or snapshot'),
-    'scan_hz': (int, 'Scan frequency in Hz (default 10)'),
-    'imu_frame': (str, 'IMU frame (default imu_link)'),
-    'imu_accel_unit': (str, 'Accelerometer output unit: mps2 (default) or g'),
-    'publish_sensor_tf': (bool, 'Broadcast compiled static sensor mounts (default true)'),
-    'publish_ground_truth_tf': (bool, 'Broadcast ground_truth/odom to ground_truth/base_link (default false)'),
+    # Factory world spawn recorded in publish_initial_pose_sim.py (metres and radians).
+    'spawn_x': (float, '60.0', 'Base X at startup and reset, in world metres'),
+    'spawn_y': (float, '-20.0', 'Base Y at startup and reset, in world metres'),
+    'spawn_z': (float, '0.32', 'Base Z at startup and reset, in world metres'),
+    'spawn_yaw': (float, '3.141592653589793', 'Base heading at startup and reset, in radians about world +Z'),
+    'robot_model': (str, '', 'Select the CAD assembly with MID-360 (default) or the stock Go2'),
+    'gui_fps': (int, '', 'Maximum MuJoCo window refresh rate in frames per wall second'),
+    'lidar_backend': (str, '', 'MID360 raycasting backend: gpu (default), gpu_optimized or cpu'),
+    'lidar_batch_ms': (int, '', 'GPU optimized timed scan batch window in simulation milliseconds'),
+    'sensor_mode': (str, '', 'timed (default) or snapshot'),
+    'scan_hz': (int, '', 'Scan frequency in Hz (default 10)'),
+    'imu_frame': (str, '', 'IMU frame (default imu_link)'),
+    'imu_accel_unit': (str, '', 'Accelerometer output unit: mps2 (default) or g'),
+    'publish_sensor_tf': (bool, '', 'Broadcast compiled static sensor mounts (default true)'),
+    'publish_ground_truth_tf': (bool, '', 'Broadcast ground_truth/odom to ground_truth/base_link (default false)'),
 }
 
 
 def sensor_overrides(context):
     params = {}
-    for name, (value_type, _) in OPTIONAL_PARAMS.items():
+    for name, (value_type, _, _) in OPTIONAL_PARAMS.items():
         option = LaunchConfiguration(name, default='')
         if option.perform(context):
             params[name] = ParameterValue(option, value_type=value_type)
@@ -75,8 +80,8 @@ def generate_launch_description():
         ('python', EnvironmentVariable('GO2_MUJOCO_PYTHON', default_value='python3'),
          'Python interpreter from the simulation environment'),
         ('params_file', config, 'ROS parameter file for the simulation'),
-        *((name, '', description + '. Overrides params_file when set.')
-          for name, (_, description) in OPTIONAL_PARAMS.items()),
+        *((name, default, description + '. Overrides params_file when set.')
+          for name, (_, default, description) in OPTIONAL_PARAMS.items()),
     ]
     arguments = [
         DeclareLaunchArgument(name, default_value=default, description=description)
