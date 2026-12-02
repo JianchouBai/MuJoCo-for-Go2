@@ -146,7 +146,7 @@ def test_sensor_launch_overrides_preserve_parameter_file_when_omitted(tmp_path, 
     from pathlib import Path
     from launch import LaunchContext
 
-    path = Path(__file__).resolve().parents[1] / 'src/go2_mujoco_sim/launch/simulation.launch.py'
+    path = Path(__file__).resolve().parents[1] / 'src/go2_mujoco_sim/launch/only_robot.launch.py'
     spec = spec_from_file_location('sensor_launch', path)
     module = module_from_spec(spec)
     spec.loader.exec_module(module)

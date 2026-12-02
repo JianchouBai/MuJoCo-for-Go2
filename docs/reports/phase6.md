@@ -20,7 +20,7 @@ source install/setup.bash
 python tools/performance.py policy --samples 500
 # 与实测相同的平地静止、20 Hz、headless 单跑与进程范围
 export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=170 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
-ros2 launch go2_mujoco_sim simulation.launch.py world:=flat scan_hz:=20 gui:=false rviz:=false &
+ros2 launch go2_mujoco_sim only_robot.launch.py world:=flat scan_hz:=20 gui:=false rviz:=false &
 sim_launch_pid=$!
 python tools/performance.py observe .runtime/perf-new --seconds 15 --root-pid "$sim_launch_pid"
 kill -INT "$sim_launch_pid"

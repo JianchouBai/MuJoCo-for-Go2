@@ -46,7 +46,7 @@ def main():
                '--nav','--native-points'],'localizer')
         start(['/usr/bin/python3',str(nav/'base_state.py'),'--ros-args','-p','use_sim_time:=true'],'base')
         start(['bash',str(nav/'start.sh'),str(out/'maps')],'dddmr')
-        start(['ros2','launch','go2_mujoco_sim','simulation.launch.py','gui:=false','rviz:=false',
+        start(['ros2','launch','go2_mujoco_sim','only_robot.launch.py','gui:=false','rviz:=false',
                'world:=flat','scan_hz:=20'],'sim')
         init=start(['/usr/bin/python3',str(slam/'funny.py'),'init',str(checkout)],'initial')
         if init.wait(timeout=30):

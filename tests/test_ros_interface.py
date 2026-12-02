@@ -89,7 +89,7 @@ def _run_launch_service(probe, params_file, interrupt):
     from launch.event_handlers import OnProcessIO
     from launch.events import Shutdown
 
-    launch_file = Path(__file__).resolve().parents[1] / 'src/go2_mujoco_sim/launch/simulation.launch.py'
+    launch_file = Path(__file__).resolve().parents[1] / 'src/go2_mujoco_sim/launch/only_robot.launch.py'
     spec = spec_from_file_location('go2_simulation_launch_test', launch_file)
     simulation = module_from_spec(spec)
     spec.loader.exec_module(simulation)

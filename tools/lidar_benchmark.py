@@ -416,7 +416,7 @@ def main():
         backend, mode = CONFIG[case]
         os.environ.update(ROS_DOMAIN_ID=str(args.domain+index), ROS_LOCALHOST_ONLY='1',
                           ROS_LOG_DIR=str(folder/'ros-logs'), PYTHONUNBUFFERED='1')
-        command = ['ros2','launch','go2_mujoco_sim','simulation.launch.py',
+        command = ['ros2','launch','go2_mujoco_sim','only_robot.launch.py',
                    f'world:={world}',f'lidar_backend:={backend}',f'sensor_mode:={mode}','scan_hz:=10',
                    f'controller:={args.controller}',f'gui:={str(args.gui).lower()}',
                    f'rviz:={str(args.rviz).lower()}',*args.launch_arg]

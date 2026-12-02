@@ -60,7 +60,7 @@ def record(node, world, bag):
     qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT)
     node.create_subscription(Clock, "/clock", clock, qos)
     pub = node.create_publisher(Twist, "/cmd_vel", 10)
-    launch = ["ros2", "launch", "go2_mujoco_sim", "simulation.launch.py",
+    launch = ["ros2", "launch", "go2_mujoco_sim", "only_robot.launch.py",
               f"world:={world}", "gui:=false", "rviz:=false", "sensor_mode:=timed",
               "scan_hz:=20", "imu_accel_unit:=mps2", "publish_ground_truth_tf:=false"]
     deadline = time.monotonic() + 180

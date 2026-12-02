@@ -16,7 +16,7 @@
 
 ## Jetson 上的 GPU 雷达和 CPU 物理
 
-2026-11-30 在现有主工作区验证。ROS 默认 `lidar_backend:=gpu`，设备为 Orin 的 `cuda:0`。GPU 计算 MID360 对场景和机身的射线交点，CPU 执行原生 MuJoCo 动力学、碰撞、策略推理和消息组装。Python 离线 API 保留 CPU 默认值。Warp 1.11.0 ARM64 wheel 与 MuJoCo-LiDAR v0.3.5 的 Warp 模块均锁定 SHA-256。实现位于 `gpu_lidar.py`、`lidar.py`、`core.py`，ROS 入口见 `node.py`、`simulation.launch.py`、`simulation.yaml`。
+2026-11-30 在现有主工作区验证。ROS 默认 `lidar_backend:=gpu`，设备为 Orin 的 `cuda:0`。GPU 计算 MID360 对场景和机身的射线交点，CPU 执行原生 MuJoCo 动力学、碰撞、策略推理和消息组装。Python 离线 API 保留 CPU 默认值。Warp 1.11.0 ARM64 wheel 与 MuJoCo-LiDAR v0.3.5 的 Warp 模块均锁定 SHA-256。实现位于 `gpu_lidar.py`、`lidar.py`、`core.py`，ROS 入口见 `node.py`、`only_robot.launch.py`、`simulation.yaml`。
 
 运行 `GO2_TEST_GPU=1 python -m pytest -q tests` 得到 138 项通过。三个场景均以同一轨迹和发射时刻比较 CPU/GPU 回波。对特殊后置安装的 45° 向下射线，原 CPU 批量查询遗漏壳体顶面。MuJoCo 单束参考与 GPU 都测得距壳体 0.019799 m，GPU 正确屏蔽该束。工厂真实 ROS launch 收到 10 对 Livox/PointCloud2 扫描，平均每帧 8,348 点，IMU 为 200 Hz 仿真频率。
 
@@ -35,7 +35,7 @@
 
 ## GasTrace 工厂场景
 
-2026-11-27 在正式工作区的 `main` 检出中加入 `world:=factory`。场景位于 `src/go2_mujoco_description/worlds/factory.xml`。原始 STL 的提交和 SHA-256 见 [资产记录](../third_party/NOTICE.md)。保留原工厂的米制平移和 Go2 在原点的完整 `home`。网格用于显示和 MID360 射线，42 个厂房、棚架、支柱及罐体代理另加场内地面和两侧墙供接触计算。在 MuJoCo 3.9.0 中，工厂的多组 MJCF replicate 会使编译后 home.ctrl 归零，因此按实际位置显式列出几何。加载器支持通过 ROS 包定位场景网格。场景选择位于 `node.py` 和 `simulation.launch.py`，网格解析在 `core.py`。
+2026-11-27 在正式工作区的 `main` 检出中加入 `world:=factory`。场景位于 `src/go2_mujoco_description/worlds/factory.xml`。原始 STL 的提交和 SHA-256 见 [资产记录](../third_party/NOTICE.md)。保留原工厂的米制平移和 Go2 在原点的完整 `home`。网格用于显示和 MID360 射线，42 个厂房、棚架、支柱及罐体代理另加场内地面和两侧墙供接触计算。在 MuJoCo 3.9.0 中，工厂的多组 MJCF replicate 会使编译后 home.ctrl 归零，因此按实际位置显式列出几何。加载器支持通过 ROS 包定位场景网格。场景选择位于 `node.py` 和 `only_robot.launch.py`，网格解析在 `core.py`。
 
 三个包构建成功。工厂回归覆盖完整 home、从含同名损坏 STL 的目录加载、旧场景相对网格路径、三处 STL 射线距离和真实 Go2 接触。Go2 从 (0, 0) 向 (3, 0) m 行走，8.8 仿真秒后停在 (2.918, 0.033) m，再次 reset 恢复初始状态。正式 ROS launch 在域 92 打开 MuJoCo 窗口，收到 10 对同时间戳点云，平均每帧 8,378 点，按仿真时间点云 10.01 Hz、IMU 200 Hz。pause、reset、resume 均成功，进程正常退出。此次验收覆盖工厂几何、运动和传感器，F4 气体回放与导航地图配准属于单独功能。
 

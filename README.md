@@ -14,7 +14,7 @@ Windows + NVIDIA RTX 用户请按 [WSL2 安装和工厂性能对照](docs/WSL2.m
 cd /home/bjc-go2/WorkSpace/ws_mujoco && \
   source scripts/env.sh && \
   source install/setup.bash && \
-  ros2 launch go2_mujoco_sim simulation.launch.py \
+  ros2 launch go2_mujoco_sim only_robot.launch.py \
     world:=factory gui:=true gui_fps:=15 rviz:=false \
     lidar_backend:=gpu_optimized lidar_batch_ms:=40 sensor_mode:=timed
 ```
@@ -33,7 +33,7 @@ source scripts/env.sh
 source install/setup.bash
 # 可选：在本机独立运行仿真时，给所有参与的终端设置相同的隔离环境
 export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=165
-ros2 launch go2_mujoco_sim simulation.launch.py world:=flat lidar:=mid360 \
+ros2 launch go2_mujoco_sim only_robot.launch.py world:=flat lidar:=mid360 \
     controller:=default use_sim_time:=true gui:=true rviz:=true
 ```
 
@@ -44,7 +44,13 @@ ros2 launch go2_mujoco_sim simulation.launch.py world:=flat lidar:=mid360 \
 使用 GasTrace 工厂时，在已加载工作区环境的终端执行以下命令。
 
 ```bash
-ros2 launch go2_mujoco_sim simulation.launch.py world:=factory gui:=true
+ros2 launch go2_mujoco_sim only_robot.launch.py world:=factory gui:=true
+```
+
+要一起运行 F4 气体和风场回放，请先加载 GasTrace 的安装环境，使 `pmfs_env`、`gaden_player` 和 F4 数据可用，然后运行组合入口。它默认加载工厂场景，按 MuJoCo 仿真时钟每 0.5 秒推进一帧，支持同样的机器人启动参数。
+
+```bash
+ros2 launch go2_mujoco_sim robot_with_gas.launch.py gui:=true
 ```
 
 默认 `lidar_backend:=gpu`。启动日志会显示实际计算雷达的设备。需要在 CPU 上复现原来的点云时，在同一命令末尾加 `lidar_backend:=cpu`。两种模式使用相同的扫描表、安装位姿、时间戳和 ROS 话题。
@@ -52,7 +58,7 @@ ros2 launch go2_mujoco_sim simulation.launch.py world:=factory gui:=true
 在本机 x86_64 WSL2 / RTX 5060 Ti 上，推荐为需要运动畸变的 MID360 显式选择批处理后端。默认 40 ms 窗口，每个物理步仍记录雷达、机身及运动物体位姿，帧边界提前结算。启动日志可核对后端和实际 CUDA 设备。
 
 ```bash
-ros2 launch go2_mujoco_sim simulation.launch.py world:=factory controller:=default \
+ros2 launch go2_mujoco_sim only_robot.launch.py world:=factory controller:=default \
     lidar_backend:=gpu_optimized lidar_batch_ms:=40 sensor_mode:=timed gui:=false rviz:=false
 ```
 
@@ -105,4 +111,4 @@ python tools/verify_sensors.py  # timed 模式
 
 本机上层联调复用分别安装的 ws_glim、ws_fastlio、ws_funnyslam、ws_NavTest02。隔离和测量工具使用系统已有的 bubblewrap 0.6.1、SciPy 1.8、psutil 5.9、PyYAML 5.4 及 Jetson tegrastats。仿真器可独立于这些 SLAM 与导航工作空间启动。
 
-要在楼梯上使用已验收的地形策略，先运行 `python3 tools/terrain_policy/fetch.py`（额外约 6.2 MiB），然后启动 `ros2 launch go2_mujoco_sim simulation.launch.py world:=building controller:=terrain gui:=true rviz:=true`。
+要在楼梯上使用已验收的地形策略，先运行 `python3 tools/terrain_policy/fetch.py`（额外约 6.2 MiB），然后启动 `ros2 launch go2_mujoco_sim only_robot.launch.py world:=building controller:=terrain gui:=true rviz:=true`。

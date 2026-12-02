@@ -50,7 +50,7 @@ export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=86
 终端 A 先启动无窗口工厂。启动日志应包含 `MID360 gpu`、RTX 设备名称和 `MuJoCo physics CPU`。这样能在绘图之前验证 CUDA 路径。
 
 ```bash
-ros2 launch go2_mujoco_sim simulation.launch.py world:=factory gui:=false rviz:=false
+ros2 launch go2_mujoco_sim only_robot.launch.py world:=factory gui:=false rviz:=false
 ```
 
 终端 B 等待第一帧，预热后测量 15 个墙钟秒。结果保存在打印出的目录中。
@@ -67,7 +67,7 @@ echo "$result/report.json"
 
 ```bash
 glxinfo -B
-ros2 launch go2_mujoco_sim simulation.launch.py world:=factory gui:=true rviz:=false
+ros2 launch go2_mujoco_sim only_robot.launch.py world:=factory gui:=true rviz:=false
 ```
 
 在终端 B 按同样方法预热，用新的 `mktemp -d /tmp/go2-window-XXXXXX` 结果目录重复测量。两轮均保持站立、20 万束/仿真秒、10 Hz、RViz 关闭。比较报告中的 `rtf`（1.0 代表实时）及 `topics["/livox/points"]["wall_hz"]`（现实每秒收到的帧数）。Jetson 工厂无窗口基线为 7.30–7.69 Hz，开启原生 GPU 窗口为 4.35–4.37 Hz。WSL 上缺少 Jetson 的 tegrastats 时，报告的 GPU 占用字段为空，仍可比较上述两项。若要单独检查工厂几何开销，再在无窗口配置中只把 `world:=factory` 改为 `world:=flat`。[Jetson 测量记录](HANDOFF.md#jetson-上的-gpu-雷达和-cpu-物理)
