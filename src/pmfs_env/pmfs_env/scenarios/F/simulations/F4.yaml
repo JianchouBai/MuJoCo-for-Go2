@@ -1,0 +1,3 @@
+allow_looping: True
+loop_from_iteration: 0
+loop_to_iteration: 1799

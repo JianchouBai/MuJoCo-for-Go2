@@ -8,11 +8,10 @@ Windows + NVIDIA RTX 用户请按 [WSL2 安装和工厂性能对照](docs/WSL2.m
 
 ### 本机启动优化版仿真
 
-在这台已部署的 WSL2 主机上，新开一个 Bash 终端，复制并运行整段命令即可打开工厂场景。窗口以 15 FPS 为目标独立刷新，MID360 使用 40 ms 批处理并保留运动畸变。按 `Ctrl+C` 退出。
+在这台已部署的 WSL2 主机上，从本仓库根目录打开 Bash 终端，运行以下命令即可打开工厂场景。窗口以 15 FPS 为目标独立刷新，MID360 使用 40 ms 批处理并保留运动畸变。按 `Ctrl+C` 退出。
 
 ```bash
-cd /home/bjc-go2/WorkSpace/ws_mujoco && \
-  source scripts/env.sh && \
+source scripts/env.sh && \
   source install/setup.bash && \
   ros2 launch go2_mujoco_sim only_robot.launch.py \
     world:=factory gui:=true gui_fps:=15 rviz:=false \
@@ -28,6 +27,7 @@ cd /home/bjc-go2/WorkSpace/ws_mujoco && \
 ```bash
 bash scripts/deploy_arm64.sh
 source /opt/ros/humble/setup.bash
+rosdep install --from-paths src --ignore-src -y --rosdistro humble
 colcon build --base-paths src --packages-up-to go2_mujoco_sim --symlink-install
 source scripts/env.sh
 source install/setup.bash
@@ -47,11 +47,17 @@ ros2 launch go2_mujoco_sim only_robot.launch.py world:=flat lidar:=mid360 \
 ros2 launch go2_mujoco_sim only_robot.launch.py world:=factory gui:=true
 ```
 
-要一起运行 F4 气体和风场回放，请先加载 GasTrace 的安装环境，使 `pmfs_env`、`gaden_player` 和 F4 数据可用，然后运行组合入口。它默认加载工厂场景，按 MuJoCo 仿真时钟每 0.5 秒推进一帧，支持同样的机器人启动参数。
+工厂 F4 的气体和风场由本工作区的 `pmfs_env` 和 `gaden_player` 提供。首次部署时，先将本地 F4 回放数据放到 `src/pmfs_env/pmfs_env/scenarios/F/gas_simulations/F4/`，其中包含 `iteration_*` 和 `wind/wind_iteration_*`。这组约 5.4 GiB 的数据需要单独提供，Git 忽略此目录。然后在本工作区根目录构建并启动：
 
 ```bash
+source /opt/ros/humble/setup.bash
+colcon build --base-paths src --packages-up-to go2_mujoco_sim --symlink-install
+source scripts/env.sh
+source install/local_setup.bash
 ros2 launch go2_mujoco_sim robot_with_gas.launch.py gui:=true
 ```
+
+组合入口按 MuJoCo 仿真时钟每 0.5 秒推进一帧。其他终端可在相同 ROS 域内通过 `/odor_value` 和 `/wind_value` 查询指定坐标的气体浓度和风速。
 
 默认 `lidar_backend:=gpu`。启动日志会显示实际计算雷达的设备。需要在 CPU 上复现原来的点云时，在同一命令末尾加 `lidar_backend:=cpu`。两种模式使用相同的扫描表、安装位姿、时间戳和 ROS 话题。
 

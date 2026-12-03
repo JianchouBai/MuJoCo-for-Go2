@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>gaden_common</name>
+  <version>1.0.0</version>
+  <description>Utilities common to all gaden packages</description>
+  <maintainer email="ojedamorala@uma.com">Pepe Ojeda</maintainer>
+
+
+  <!-- One license tag required, multiple allowed, one license per tag -->
+  <license>LGPLv3</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend> 
+  <depend>visualization_msgs</depend> 
+
+  <depend>fmt</depend>
+  <depend>zlib</depend>
+  <build_depend>eigen</build_depend>
+  <build_depend>libboost-dev</build_depend>
+  <build_export_depend>libboost-dev</build_export_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+  
+</package>

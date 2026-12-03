@@ -1,0 +1,17 @@
+Some scripts that may make your life a bit easier when post-processing openFoam simulations.
+
+paraview.py automates the paraview step (unsurprisingly) of the usual GADEN workflow.
+It is usually best to run it with pvpython (from ParaView) instead of plain python.
+Usage is:
+    pvpython paraview.py path/to/file.foam path/to/output/prefix [-d]
+    Example:
+        pvpython paraview.py case.foam /tmp/wind_at_cell_centers
+    This will generate files such as:
+        /tmp/wind_at_cell_centers_0.csv
+        /tmp/wind_at_cell_centers_1.csv
+    The optional -d flag is to mark that the project should be open as a decomposed case. If you don't know if yours is, check whether it has multiple "processorN" subfolders. If it does, it is decomposed.
+
+Now, depending on the paraview version you are using, the names of the output files might look like "file0.1.csv" instead of "file_1.csv". That is a problem for the gaden_preprocessing node.
+To correct it, use the batch_rename.sh script. 
+Usage:
+ ./batch_rename.sh path/to/wind_fle/folder

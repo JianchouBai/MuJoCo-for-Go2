@@ -10,3 +10,4 @@ __pycache__/
 .pytest_cache/
 *.pyc
 /MUJOCO_LOG.TXT
+/src/pmfs_env/pmfs_env/scenarios/*/gas_simulations/
