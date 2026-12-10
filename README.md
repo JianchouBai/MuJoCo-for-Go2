@@ -31,6 +31,8 @@ ros2 launch go2_mujoco_sim only_robot.launch.py world:=two_floor_stairs controll
 
 楼梯按三楼到四楼的点云重建。三个梯段和两个转角平台连接上下楼面，原点附近楼面高差约 **3.98 m**。MID360 扫描合并的三角网格，足端接触由逐级凸碰撞体计算。[点云测量与实走记录](docs/reports/mujoco-improvements/README.md)
 
+使用 `controller:=terrain` 时，松开速度指令、在平地站稳后，控制器会通过前后腿和左右腿的关节目标逐渐调平机身。重新起步时平滑撤出修正。坡道和前后脚跨台阶时沿用地形策略的平衡姿态。
+
 ### 其他启动方式
 
 在已构建的仓库根目录加载环境，然后启动平地场景和 RViz。
