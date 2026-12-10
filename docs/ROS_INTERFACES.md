@@ -13,7 +13,9 @@
 
 RViz 默认以机身 `base_link` 为 Fixed Frame，从 Go2 后上方向前看。它通过 `base_link → livox_frame` 安装 TF 显示点云，抵消了默认装配中雷达向下的 30° 安装角。机器人自身在坡道上的俯仰仍会反映在画面中。
 
-两个机器人启动入口接受相同的参数。普通入口默认 `world:=factory`，带梯入口默认 `world:=factory_with_stairs`。两者都可传入 `world:=two_floor_stairs` 单独验证楼梯。窗口上限 `gui_fps:=30`，启动阴影 `gui_shadows:=false`，按 `S` 可切换。
+两个机器人启动入口接受相同的参数。普通入口默认 `world:=factory`，带梯入口默认 `world:=factory_with_stairs`。两者都可传入 `world:=two_floor_stairs` 单独验证楼梯。窗口上限 `gui_fps:=30`，启动阴影 `gui_shadows:=false`，按 `S` 可切换。`collision_profile` 是启动时读取的只读字符串，默认 `full`，可选 `sparse`。两种配置都允许机器人接触地形和编辑器里的方块、圆柱体，并屏蔽机器人自身各连杆之间的接触。
+
+仿真按固定的 4 ms（`default`）或 5 ms（`terrain`）步长逐步发布。ROS 定时器偶尔延迟时按实际经过的墙钟时间补步，每次回调最多处理四步，传感器时间戳仍来自仿真时间。暂停期间不累计步数，恢复和重置会重新对齐墙钟。
 
 ## 对接本机 SLAM 和导航
 

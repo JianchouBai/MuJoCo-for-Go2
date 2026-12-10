@@ -156,11 +156,13 @@ def test_sensor_launch_overrides_preserve_parameter_file_when_omitted(tmp_path, 
     assert module.sensor_overrides(context) == {}
     context.launch_configurations.update(sensor_mode='snapshot', scan_hz='20', lidar_backend='cpu',
                                          imu_accel_unit='g', publish_ground_truth_tf='false',
-                                         publish_sensor_tf='false', gui_fps='45', gui_shadows='true')
+                                         publish_sensor_tf='false', gui_fps='45', gui_shadows='true',
+                                         collision_profile='sparse')
     params = module.sensor_overrides(context)
     assert {k: value.evaluate(context) for k, value in params.items()} == {
         'sensor_mode': 'snapshot', 'scan_hz': 20, 'lidar_backend': 'cpu', 'imu_accel_unit': 'g',
         'publish_ground_truth_tf': False, 'publish_sensor_tf': False, 'gui_fps': 45, 'gui_shadows': True,
+        'collision_profile': 'sparse',
     }
     context.launch_configurations['gui_shadows'] = 'false'
     assert module.sensor_overrides(context)['gui_shadows'].evaluate(context) is False

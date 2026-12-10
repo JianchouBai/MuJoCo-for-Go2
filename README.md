@@ -17,7 +17,7 @@ cd /home/bjc-go2/WorkSpace/ws_mujoco && \
     lidar_backend:=gpu_optimized lidar_batch_ms:=40 sensor_mode:=timed
 ```
 
-默认装配使用宇树带拓展坞的整机 CAD，机头的倾斜支架承载 MID-360。需要原版机身与简化雷达时，加上 `robot_model:=stock`。
+默认装配使用宇树带拓展坞的整机 CAD，机头的倾斜支架承载 MID-360。需要原版机身与简化雷达时，加上 `robot_model:=stock`。两个模型都默认使用 `collision_profile:=full`，让机身和四肢外壳与环境接触。要对照原版的小球碰撞体，启动时改为 `collision_profile:=sparse`。
 
 ### 点云楼梯和两个工厂入口
 

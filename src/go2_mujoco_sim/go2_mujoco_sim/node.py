@@ -26,7 +26,7 @@ from std_srvs.srv import Trigger
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
 from .commands import CommandControl
-from .ros_interface import NANOSECONDS_PER_SECOND, SimulationTimeline, pack_xyz
+from .ros_interface import NANOSECONDS_PER_SECOND, SimulationTimeline, pack_xyz, wall_time_ns
 from .state_messages import (
     ImuMeasurementModel, LIDAR_FRAME, joint_state_message, mount_transforms,
     odometry_message, time_message, truth_transform,
@@ -35,6 +35,8 @@ from .state_messages import (
 
 STATE_PERIOD_NS = NANOSECONDS_PER_SECOND // 50
 COMMAND_DEPTH = 10
+MAX_STEPS_PER_CALLBACK = 4
+DISCARD_LAG_NS = NANOSECONDS_PER_SECOND // 4
 ENVIRONMENT_GROUP = np.array([0, 1, 0, 0, 0, 0], dtype=np.uint8)
 DOWN = np.array([0.0, 0.0, -1.0])
 
@@ -69,6 +71,7 @@ class SimulationNode(Node):
             'assets': os.environ.get('GO2_MUJOCO_ASSETS', ''),
             'world': 'flat',
             'robot_model': 'assembly',
+            'collision_profile': 'full',
             'lidar': 'mid360',
             'lidar_backend': 'gpu',
             'lidar_batch_ms': 40,
@@ -136,6 +139,7 @@ class SimulationNode(Node):
             config['mount_xyz'],
             config['mount_rpy'],
             payload_dir=description / 'payload' if config['robot_model'] == 'assembly' else None,
+            collision_profile=config['collision_profile'],
             point_rate=config['point_rate'],
             scan_hz=config['scan_hz'],
             min_range=config['min_range'],
@@ -183,9 +187,6 @@ class SimulationNode(Node):
         self.create_service(Trigger, '~/resume', self._resume)
         self.create_service(Trigger, '~/reset', self._reset)
         self._publish_clock(0)
-        self.create_timer(self._timeline.step_ns / NANOSECONDS_PER_SECOND, self._tick,
-                          clock=Clock(clock_type=ClockType.STEADY_TIME))
-
         if config['gui']:
             from .render_window import SimulationWindow
 
@@ -193,11 +194,14 @@ class SimulationNode(Node):
                                             shadows=config['gui_shadows'],
                                             physical_obstacles=self._simulation.physical_obstacles,
                                             on_obstacles_changed=self._obstacle_edits.append)
+        self._next_step_ns = wall_time_ns() + self._timeline.step_ns
+        self.create_timer(self._timeline.step_ns / NANOSECONDS_PER_SECOND, self._tick,
+                          clock=Clock(clock_type=ClockType.STEADY_TIME))
         backend = config['lidar_backend']
         device = self._simulation.lidar.device_name
         self.get_logger().info(
             f"Go2 simulation ready on world {config['world']} | model {config['robot_model']} | "
-            f"MID360 {backend} ({device}) | MuJoCo physics CPU"
+            f"contacts {config['collision_profile']} | MID360 {backend} ({device}) | MuJoCo physics CPU"
         )
 
     def run(self, executor):
@@ -282,20 +286,36 @@ class SimulationNode(Node):
     def _tick(self):
         if self._obstacle_edits:
             self._simulation.set_obstacles(self._obstacle_edits.popleft())
+        if self._timeline.paused:
+            return
+        # Humble timers coalesce missed wakeups. Count complete fixed steps
+        # against absolute elapsed time without advancing past this callback.
+        start = wall_time_ns()
+        step_ns = self._timeline.step_ns
+        if start - self._next_step_ns >= DISCARD_LAG_NS:
+            self._next_step_ns = start
+        due = min(MAX_STEPS_PER_CALLBACK, 1 + (start - self._next_step_ns) // step_ns)
+        for _ in range(due):
+            self._advance_physics()
+            self._next_step_ns += step_ns
+            # A slow scan or publish yields to queued services and commands.
+            if wall_time_ns() - start >= step_ns:
+                break
+
+    def _advance_physics(self):
         tick = self._timeline.advance()
-        if tick is not None:
-            was_fallen = self._commands.fallen
-            base_pose = self._simulation.data.qpos[:7]
-            clearance = terrain_clearance(self._simulation.model, self._simulation.data, base_pose[:3])
-            command = self._commands.select(tick.stamp_ns - self._timeline.step_ns, clearance, base_pose[3:])
-            if self._commands.fallen and not was_fallen:
-                self.get_logger().error('Go2 fall detected. Command held at zero until reset.')
-            self._simulation.step(command)
-            if tick.publish_clock:
-                self._publish_clock(tick.stamp_ns)
-            self._publish_sensors(tick)
-            if self._viewer is not None:
-                self._viewer.snapshots.publish(self._simulation.data)
+        was_fallen = self._commands.fallen
+        base_pose = self._simulation.data.qpos[:7]
+        clearance = terrain_clearance(self._simulation.model, self._simulation.data, base_pose[:3])
+        command = self._commands.select(tick.stamp_ns - self._timeline.step_ns, clearance, base_pose[3:])
+        if self._commands.fallen and not was_fallen:
+            self.get_logger().error('Go2 fall detected. Command held at zero until reset.')
+        self._simulation.step(command)
+        if tick.publish_clock:
+            self._publish_clock(tick.stamp_ns)
+        self._publish_sensors(tick)
+        if self._viewer is not None:
+            self._viewer.snapshots.publish(self._simulation.data)
 
     def _pause(self, _request, response):
         self._commands.clear()
@@ -308,6 +328,7 @@ class SimulationNode(Node):
         if self._timeline.paused:
             self._commands.clear()
             self._drain_command_queue()
+            self._next_step_ns = wall_time_ns() + self._timeline.step_ns
         self._timeline.paused = False
         response.success = True
         response.message = 'Simulation resumed'
@@ -322,6 +343,7 @@ class SimulationNode(Node):
         self._commands.reset()
         self._drain_command_queue()
         self._publish_clock(0)
+        self._next_step_ns = wall_time_ns() + self._timeline.step_ns
         response.success = True
         response.message = 'Simulation reset'
         return response

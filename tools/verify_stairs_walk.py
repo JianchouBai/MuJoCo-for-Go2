@@ -2,11 +2,13 @@
 """Run the deployed Go2 policy from home along the measured stairs, without ROS."""
 
 import argparse
+from collections import Counter
 import json
 import math
 import os
 from pathlib import Path
 
+import mujoco
 import numpy as np
 from ament_index_python.packages import get_package_share_path
 
@@ -67,11 +69,19 @@ def walk(sim, route, speed):
     min_clearance = float('inf')
     peak_tilt = peak_support = 0.
     footsteps = set()
+    nonfoot_ticks = 0
+    nonfoot_counts = Counter()
+    first_nonfoot = {}
+    last_nonfoot = {}
     waypoints_reached = []
     route_length = np.linalg.norm(np.diff(route[:, :2], axis=0), axis=1).sum()
+    traveled_xy = 0.
+    previous_xy = data.qpos[:2].copy()
     while data.time < 20. + route_length / .11:
         sim.step(command)
         pos = data.qpos[:3]
+        traveled_xy += math.hypot(*(pos[:2] - previous_xy))
+        previous_xy[:] = pos[:2]
         rotation = data.body('base').xmat.reshape(3, 3)
         clearance = terrain_clearance(model, data, pos)
         support = float(pos[2] - clearance)
@@ -82,16 +92,22 @@ def walk(sim, route, speed):
         pairs = data.contact.geom
         peak_contacts = max(peak_contacts, data.ncon)
         peak_self_contacts = max(peak_self_contacts, int(np.count_nonzero(robot[pairs].all(axis=1))))
-        grounded = set()
+        grounded, nonfoot_now = set(), set()
         for a, b in pairs:
-            if a in feet and not robot[b]:
-                foot, ground = a, b
-            elif b in feet and not robot[a]:
-                foot, ground = b, a
-            else:
+            if robot[a] == robot[b]:
                 continue
-            grounded.add(feet[foot])
-            footsteps.add(model.geom(ground).name)
+            part, ground = (a, b) if robot[a] else (b, a)
+            if part in feet:
+                grounded.add(feet[part])
+                footsteps.add(model.geom(ground).name)
+            else:
+                nonfoot_now.add((part, ground))
+        if nonfoot_now:
+            nonfoot_ticks += 1
+            nonfoot_counts.update(nonfoot_now)
+            for pair in nonfoot_now:
+                first_nonfoot.setdefault(pair, data.time)
+                last_nonfoot[pair] = data.time
         if tilt > 60 or clearance < .15:
             status = 'fallen'
             break
@@ -120,14 +136,38 @@ def walk(sim, route, speed):
             command = body_command(pos[:2], rotation, route[target-1, :2], route[target, :2], speed)
     else:
         status = 'timeout'
+    normal_forces = Counter()
+    force = np.zeros(6)
+    for contact_id, (a, b) in enumerate(data.contact.geom):
+        if robot[a] == robot[b]:
+            continue
+        part, ground = (a, b) if robot[a] else (b, a)
+        mujoco.mj_contactForce(model, data, contact_id, force)
+        normal_forces[part, ground] += float(force[0])
     return {
         'result': status, 'elapsed_sim_s': round(data.time, 3), 'target_index': target,
         'start_waypoints_xyz_m': route.round(4).tolist(), 'arrival_times_sim_s': waypoints_reached,
         'end_xyz_m': pos.round(4).tolist(), 'end_support_z_m': round(support, 4),
+        'end_target_xy_error_m': round(float(np.linalg.norm(pos[:2] - route[target, :2])), 4),
+        'end_linear_speed_mps': round(float(np.linalg.norm(data.qvel[:3])), 4),
+        'traveled_xy_m': round(traveled_xy, 4),
         'max_support_z_m': round(peak_support, 4), 'min_base_clearance_m': round(min_clearance, 4),
         'max_tilt_deg': round(peak_tilt, 2), 'peak_contacts': peak_contacts,
         'peak_robot_self_contacts': peak_self_contacts, 'end_feet_in_contact': sorted(grounded),
+        'end_world_contact_forces': [
+            {'robot_geom': model.geom(part).name or f'geom#{part}', 'world_geom': model.geom(ground).name,
+             'summed_normal_n': round(normal, 2)}
+            for (part, ground), normal in normal_forces.most_common()
+        ],
         'foot_contact_geoms': sorted(footsteps),
+        'nonfoot_world_contact_sim_s': round(nonfoot_ticks * model.opt.timestep, 3),
+        'most_frequent_nonfoot_world_contacts': [
+            {'robot_geom': model.geom(part).name or f'geom#{part}', 'world_geom': model.geom(ground).name,
+             'contact_sim_s': round(ticks * model.opt.timestep, 3),
+             'first_sim_s': round(first_nonfoot[part, ground], 3),
+             'last_sim_s': round(last_nonfoot[part, ground], 3)}
+            for (part, ground), ticks in nonfoot_counts.most_common(5)
+        ],
     }
 
 
@@ -135,6 +175,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('worlds', nargs='+', choices=('flat', 'building', 'two_floor_stairs', 'factory_with_stairs'))
     parser.add_argument('--controller', choices=('default', 'terrain'), default='terrain')
+    parser.add_argument('--collision-profile', choices=('sparse', 'full'), default='full')
     parser.add_argument('--speed', type=float, default=.83, help='Maximum forward speed reference (m/s)')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
@@ -145,8 +186,9 @@ def main():
     results = []
     for world in args.worlds:
         sim = Simulation(assets, description/'worlds'/f'{world}.xml', payload_dir=description/'payload',
-                         controller=args.controller)
+                         controller=args.controller, collision_profile=args.collision_profile)
         report = dict(world=world, robot_model='assembly', controller=args.controller,
+                      collision_profile=args.collision_profile,
                       max_forward_reference_mps=args.speed, **walk(sim, route_for(world, sim), args.speed))
         print(json.dumps(report, allow_nan=False), flush=True)
         results.append(report)

@@ -26,16 +26,18 @@ def model():
     """)
 
 
-def test_physics_timer_does_not_service_the_window():
+def test_physics_timer_does_not_service_the_window(monkeypatch):
     class Simulation(SimpleNamespace):
         @property
         def is_running(self):
             return self._viewer.is_running()
 
     window = Mock()
-    sim = Simulation(_viewer=window, _last_render_ns=0, _obstacle_edits=deque(maxlen=1),
-                     _timeline=SimpleNamespace(advance=lambda: None))
+    monkeypatch.setattr(node, 'wall_time_ns', lambda: 5_000_000)
+    sim = Simulation(_viewer=window, _next_step_ns=5_000_000, _obstacle_edits=deque(maxlen=1),
+                     _timeline=node.SimulationTimeline(10), _advance_physics=Mock())
     node.SimulationNode._tick(sim)
+    sim._advance_physics.assert_called_once()
     assert not window.mock_calls
 
 
@@ -135,16 +137,34 @@ def test_viewer_paces_frames_by_wall_clock_and_skips_missed_deadlines(fps, monke
             now[0] += 3.25 * period
 
     window = render_window.SimulationWindow.__new__(render_window.SimulationWindow)
-    window._frame_period = period
+    window._frame_period_ns = round(period * 1e9)
     window._glfw = SimpleNamespace(wait_events_timeout=wait)
     window.is_running = lambda: True
     window.render = render
-    monkeypatch.setattr(render_window, 'monotonic', lambda: now[0], raising=False)
+    monkeypatch.setattr(render_window, 'wall_time_ns', lambda: round(now[0] * 1e9), raising=False)
     window.run(lambda: len(starts) < 5)
 
     intervals = np.diff(starts)
     assert intervals[1] >= 3.25 * period - 1e-12
     np.testing.assert_allclose(intervals[[0, 2, 3]], period)
+
+
+def test_window_wakeup_jitter_does_not_accumulate(monkeypatch):
+    period_ns = 50_000_000
+    now_ns = [0]
+    starts = []
+
+    def wake_late(seconds):
+        now_ns[0] += round(seconds * 1e9) + 3_000_000
+
+    window = render_window.SimulationWindow.__new__(render_window.SimulationWindow)
+    window._frame_period_ns = period_ns
+    window._glfw = SimpleNamespace(wait_events_timeout=wake_late)
+    window.is_running = lambda: True
+    window.render = lambda: starts.append(now_ns[0])
+    monkeypatch.setattr(render_window, 'wall_time_ns', lambda: now_ns[0])
+    window.run(lambda: len(starts) < 4)
+    assert starts == [0, 53_000_000, 103_000_000, 153_000_000]
 
 
 @pytest.mark.parametrize('worker_fails', [False, True], ids=['close-window', 'simulation-error'])

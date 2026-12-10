@@ -89,7 +89,7 @@ def physical_viewer(display, request):
 def test_default_frame_rate_and_shadow_toggle(viewer):
     window, mouse = viewer
     flag = mujoco.mjtRndFlag.mjRND_SHADOW
-    assert window._frame_period == pytest.approx(1 / 30)
+    assert window._frame_period_ns == round(1e9 / 30)
     for expected in (False, True, False):
         window.render()
         assert bool(window._scene.flags[flag]) is expected

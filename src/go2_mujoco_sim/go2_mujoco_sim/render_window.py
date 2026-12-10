@@ -1,7 +1,6 @@
 """Render the latest physics snapshot on the GLFW main thread."""
 
 from threading import Lock
-from time import monotonic
 
 import mujoco
 import numpy as np
@@ -10,6 +9,7 @@ from .obstacle_geometry import (
     Obstacle, add_obstacle_geoms, closest_pick, cursor_ray, ground_xy, highlight_obstacle_geom,
 )
 from .obstacle_toolbar import draw_toolbar, toolbar_hit
+from .ros_interface import NANOSECONDS_PER_SECOND, wall_time_ns
 
 
 # The bindings expose scene.geoms as a tuple of mutable mjvGeom views, so
@@ -78,7 +78,7 @@ class SimulationWindow:
         self._model = model
         self._window = None
         self._render_context = None
-        self._frame_period = 1.0 / fps
+        self._frame_period_ns = max(1, round(NANOSECONDS_PER_SECOND / fps))
         self._drag_button = None
         self._last_cursor = None
         self._physical_obstacles = physical_obstacles
@@ -332,13 +332,18 @@ class SimulationWindow:
         return not self._glfw.window_should_close(self._window)
 
     def run(self, keep_running):
-        next_frame = monotonic()
+        next_frame = wall_time_ns()
         while keep_running() and self.is_running():
-            now = monotonic()
+            now = wall_time_ns()
             if now < next_frame:
-                self._glfw.wait_events_timeout(min(next_frame - now, 0.1))
+                wait_seconds = (next_frame - now) / NANOSECONDS_PER_SECOND
+                self._glfw.wait_events_timeout(min(wait_seconds, 0.1))
                 continue
-            next_frame = now + self._frame_period
+            # Keep the nominal cadence through ordinary wake-up jitter. After a
+            # missed frame start a new period rather than drawing a backlog.
+            if now - next_frame >= self._frame_period_ns:
+                next_frame = now
+            next_frame += self._frame_period_ns
             self.render()
 
     def render(self):

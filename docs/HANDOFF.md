@@ -10,7 +10,7 @@
 
 ## 点云楼梯工厂
 
-`only_robot.launch.py` 默认普通工厂，`only_robot_withstair.launch.py` 默认带梯工厂，`two_floor_stairs` 用于单独复测楼梯。测量图、几何尺寸、安装位置、走行结果和窗口性能见[验收记录](reports/mujoco-improvements/README.md)。
+`only_robot.launch.py` 默认普通工厂，`only_robot_withstair.launch.py` 默认带梯工厂，`two_floor_stairs` 用于单独复测楼梯。两入口默认 `collision_profile:=full`，原形状对照可选 `sparse`。在实测楼梯上选择 `controller:=terrain`。全包络下，小腿外壳也可能承担地面反力，以脚球接触数判停时要查看实际承重。测量图、几何尺寸、安装位置、走行结果和窗口性能见[验收记录](reports/mujoco-improvements/README.md)。
 
 ## x86_64 多位姿 GPU 雷达
 

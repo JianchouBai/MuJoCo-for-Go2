@@ -16,9 +16,10 @@ ASSETS = Path(os.environ.get('GO2_MUJOCO_ASSETS', ROOT / '.assets'))
 CUDA = pytest.mark.skipif(os.environ.get('GO2_TEST_GPU') != '1', reason='requires CUDA')
 
 
-def simulation(world, backend='cpu'):
+def simulation(world, backend='cpu', *, collision_profile='full'):
     return Simulation(ASSETS, world_path(world, DESCRIPTION / 'worlds'),
-                      payload_dir=DESCRIPTION / 'payload', lidar_backend=backend)
+                      payload_dir=DESCRIPTION / 'payload', lidar_backend=backend,
+                      collision_profile=collision_profile)
 
 
 def tread_centers(sim):
@@ -64,19 +65,33 @@ def test_mesh_and_collision_follow_the_measured_staircase(world):
     assert np.all((np.diff(heights) > .13) & (np.diff(heights) < .19))
 
 
-def test_raised_tread_supports_a_go2_foot():
-    sim = simulation('two_floor_stairs')
-    geom, center = list(tread_centers(sim))[11]
-    foot = sim.model.geom('FL')
-    sim.data.qpos[:3] += center + [0, 0, foot.size[0] - .002] - sim.data.geom_xpos[foot.id]
-    mujoco.mj_forward(sim.model, sim.data)
-    for i, contact in enumerate(sim.data.contact):
-        if {contact.geom1, contact.geom2} == {foot.id, geom.id}:
-            force = np.zeros(6)
-            mujoco.mj_contactForce(sim.model, sim.data, i, force)
-            if force[0] > 0:
-                return
-    pytest.fail('raised tread did not produce a foot contact force')
+@pytest.mark.parametrize('collision_profile', ['full', 'sparse'])
+def test_raised_tread_supports_a_go2_foot(collision_profile):
+    sim = simulation('two_floor_stairs', collision_profile=collision_profile)
+    model, data = sim.model, sim.data
+    tread, foot = model.geom('stairs_f1_step08'), model.geom('FL')
+    top = data.geom_xpos[tread.id].copy()
+    top[2] += tread.size[2]
+    # Facing downhill puts the front feet above the raised tread and the rear
+    # feet above its level landing. Let gravity load the standing robot.
+    downhill = data.site('stairs_approach').xpos[:2] - top[:2]
+    yaw = np.arctan2(downhill[1], downhill[0])
+    data.qpos[3:7] = [np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]
+    mujoco.mj_forward(model, data)
+    data.qpos[:3] += top + [0, 0, foot.size[0] + .03] - data.geom_xpos[foot.id]
+    mujoco.mj_forward(model, data)
+    for _ in range(150):
+        sim.step((0, 0, 0))
+    # Require sustained normal load on FL itself after the initial impact.
+    force = np.empty(6)
+    for _ in range(20):
+        sim.step((0, 0, 0))
+        normal_load = 0.
+        for i, contact in enumerate(data.contact):
+            if {contact.geom1, contact.geom2} == {foot.id, tread.id} and abs(contact.frame[2]) > .99:
+                mujoco.mj_contactForce(model, data, i, force)
+                normal_load += force[0]
+        assert normal_load > 0, (collision_profile, data.time, normal_load)
 
 
 @pytest.mark.parametrize('backend', ['cpu', pytest.param('gpu', marks=CUDA), pytest.param('gpu_optimized', marks=CUDA)])
