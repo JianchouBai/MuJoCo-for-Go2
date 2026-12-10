@@ -8,6 +8,10 @@
 
 2026-11-27 在正式目录复验，三个包的安装前缀均位于该目录。pytest 通过 123 项，colcon 汇总 60 项、0 错误、0 失败、1 跳过。用域 89 在本机启动双层建筑和地形策略（无窗口），从另一进程收到 10 对同时间戳的 Livox 和 PointCloud2 扫描。按仿真时间计，点云 10.01 Hz、IMU 200 Hz、时钟 100 Hz，停止后仿真节点正常退出。
 
+## 点云楼梯工厂
+
+`only_robot.launch.py` 默认普通工厂，`only_robot_withstair.launch.py` 默认带梯工厂，`two_floor_stairs` 用于单独复测楼梯。测量图、几何尺寸、安装位置、走行结果和窗口性能见[验收记录](reports/mujoco-improvements/README.md)。
+
 ## x86_64 多位姿 GPU 雷达
 
 本次交付位于独立 worktree `ws_mujoco-lidar-batch`、分支 `perf/mid360-multipose`，基于 `e76fbd1`。ROS 继续默认使用 `gpu`，离线 API 继续默认使用 `cpu`。RTX 5060 Ti 实测选用 `lidar_backend:=gpu_optimized lidar_batch_ms:=40 sensor_mode:=timed`。项目内 `optimized_lidar.py` 管理固定与运动几何体和设备缓冲，`optimized_kernels.py` 复用固定资产的几何函数。中途重置会丢弃待算段并使静态位姿缓存失效。

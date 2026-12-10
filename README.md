@@ -1,6 +1,6 @@
 # Go2 MuJoCo 仿真工作空间
 
-在 x86_64 WSL2 Ubuntu 22.04 和 ROS 2 Humble 上运行 Unitree Go2 和 MID360。正常启动时 NVIDIA GPU 计算雷达射线与机身遮挡，CPU 执行 MuJoCo 动力学、接触求解和 ONNX 控制策略。可选择平地、双层建筑、GasTrace 工厂或环形楼梯。首次部署请按 [WSL2 安装指南](docs/WSL2.md) 配置环境并构建工作区。
+在 x86_64 WSL2 Ubuntu 22.04 和 ROS 2 Humble 上运行 Unitree Go2 和 MID360。正常启动时 NVIDIA GPU 计算雷达射线与机身遮挡，CPU 执行 MuJoCo 动力学、接触求解和 ONNX 控制策略。可选择平地、双层建筑、GasTrace 工厂或实测双层楼梯。首次部署请按 [WSL2 安装指南](docs/WSL2.md) 配置环境并构建工作区。
 
 ## 部署与启动
 
@@ -19,20 +19,17 @@ cd /home/bjc-go2/WorkSpace/ws_mujoco && \
 
 默认装配使用宇树带拓展坞的整机 CAD，机头的倾斜支架承载 MID-360。需要原版机身与简化雷达时，加上 `robot_model:=stock`。
 
-### 环形楼梯
+### 点云楼梯和两个工厂入口
 
-窗口从全景打开，按 `F` 可跟随 Go2。从起点沿正前方走 1.4 m 到达第一级，随后左转，绕中心柱逆时针走一整圈，沿切线进入顶部平台。每块扇形踏板独立参与碰撞，也会出现在 MID360 点云中。[MuJoCo 场景预览](docs/reports/spiral-stairs.png)
+在已加载环境的终端，下面两个入口分别启动普通工厂和北侧油罐旁带楼梯的工厂。后者保留原厂出生点。若想直接在楼梯旁测试，使用第三条命令。
 
 ```bash
-cd /home/bjc-go2/WorkSpace/ws_mujoco && \
-  source scripts/env.sh && source install/setup.bash && \
-  ros2 launch go2_mujoco_sim only_robot.launch.py \
-    world:=spiral_stairs controller:=terrain gui:=true rviz:=true lidar_backend:=gpu_optimized
+ros2 launch go2_mujoco_sim only_robot.launch.py controller:=terrain gui:=true rviz:=true lidar_backend:=gpu_optimized
+ros2 launch go2_mujoco_sim only_robot_withstair.launch.py controller:=terrain gui:=true rviz:=true lidar_backend:=gpu_optimized
+ros2 launch go2_mujoco_sim only_robot.launch.py world:=two_floor_stairs controller:=terrain gui:=true rviz:=true lidar_backend:=gpu_optimized
 ```
 
-楼梯总高 **3.98 m**，取自工作区的 `Resource/Map/3th_to_4th_floor/GroundMap.pcd`。在点云原点周围半径 1 m 内分别拟合上下平台，标高约为 −0.526 m 和 3.458 m。原楼梯三段分别有 8、9、8 个级差，仿真将它们展开为 25 级等高螺旋，每级上升 0.1592 m、旋转 14.4°。外半径 2.15 m 是本场景的设计尺寸。
-
-扇形铸铁踏板参考 Cape Lookout 灯塔原始踏步图，中心柱、外侧管状扶手与出口平台参考 Eurostair 工业旋梯。场景几何用 MJCF 建模，可离线加载。[灯塔测绘报告，图 C-42](https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/23/69/24/03/2023692403/2023692403.pdf#page=89) · [Eurostair 结构详图](https://www.eurostair.com/spiral-staircases/standard/technical-information/)
+楼梯按三楼到四楼的点云重建。三个梯段和两个转角平台连接上下楼面，原点附近楼面高差约 **3.98 m**。MID360 扫描合并的三角网格，足端接触由逐级凸碰撞体计算。[点云测量与实走记录](docs/reports/mujoco-improvements/README.md)
 
 ### 其他启动方式
 
@@ -86,7 +83,7 @@ ros2 service call /go2_mujoco_sim/resume std_srvs/srv/Trigger '{}'
 
 ### MuJoCo 窗口视角
 
-启动时设置 `gui:=true`，将鼠标指针放在 **Go2 MuJoCo** 窗口内。环形楼梯以全景打开，其他内置场景起初跟随机器狗。`gui_fps` 单独设置窗口目标刷新率，默认 30 FPS。阴影默认关闭；可用 `gui_shadows:=true` 启动时开启。窗口显示最新物理状态，暂停后也可操作相机。早期工厂场景在 15 FPS 档实测 RTF 0.999、点云 9.980 Hz。[四档 GUI 实测](docs/reports/lidar-batching/README.md#gui-渲染解耦)
+启动时设置 `gui:=true`，将鼠标指针放在 **Go2 MuJoCo** 窗口内。独立点云楼梯以全景打开，其他内置场景起初跟随机器狗。`gui_fps` 单独设置窗口目标刷新率，默认 30 FPS。阴影默认关闭；可用 `gui_shadows:=true` 启动时开启。窗口显示最新物理状态，暂停后也可操作相机。早期工厂场景在 15 FPS 档实测 RTF 0.999、点云 9.980 Hz。[四档 GUI 实测](docs/reports/lidar-batching/README.md#gui-渲染解耦)
 
 | 操作 | 效果 |
 | --- | --- |

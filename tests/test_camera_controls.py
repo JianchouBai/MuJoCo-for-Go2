@@ -135,13 +135,13 @@ def test_only_active_slots_reach_renderer(physical_viewer, monkeypatch):
         window.render()
 
 
-def test_spiral_overview_frames_the_stair_and_rotates_before_following_go2(display):
+def test_overview_frames_the_stairs_and_rotates_before_following_go2(display):
     from go2_mujoco_sim.core import Simulation
 
     root = Path(__file__).resolve().parents[1]
     description = root / 'src/go2_mujoco_description'
     sim = Simulation(Path(os.environ.get('GO2_MUJOCO_ASSETS', root / '.assets')),
-                     description / 'worlds/spiral_stairs.xml', payload_dir=description / 'payload')
+                     description / 'worlds/two_floor_stairs.xml', payload_dir=description / 'payload')
     window = SimulationWindow(sim.model, sim.data)
     try:
         camera = window._camera
@@ -149,9 +149,11 @@ def test_spiral_overview_frames_the_stair_and_rotates_before_following_go2(displ
         np.testing.assert_allclose(camera.lookat, sim.model.stat.center)
         eye = mujoco.mjv_averageCamera(*window._scene.camera)
         # Both the robot and the full height and perimeter of the stair must fit.
-        points = [sim.data.body('base').xpos, sim.data.geom('column_footing').xpos,
-                  sim.data.geom('end_handrail').xpos, sim.data.geom('column_cap').xpos]
-        points.extend(sim.data.geom(f'handrail{i:02}').xpos for i in range(25))
+        points = [sim.data.body('base').xpos]
+        for i in range(sim.model.ngeom):
+            if sim.model.geom(i).name.startswith('stairs_f') and '_step' in sim.model.geom(i).name:
+                points.append(sim.data.geom_xpos[i])
+        assert len(points) == 26
         rays = np.asarray(points) - eye.pos
         depth = rays @ eye.forward
         assert (depth > eye.frustum_near).all()

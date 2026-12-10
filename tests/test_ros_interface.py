@@ -81,6 +81,28 @@ def test_stamp_parts_normalize_nanoseconds_at_second_boundaries():
     assert stamp_parts(1_004_000_000) == (1, 4_000_000)
 
 
+
+def test_both_robot_entries_share_arguments_with_distinct_factory_defaults():
+    from launch import LaunchContext
+    from launch.actions import DeclareLaunchArgument
+    from launch.utilities import perform_substitutions
+
+    launch_dir = Path(__file__).resolve().parents[1] / 'src/go2_mujoco_sim/launch'
+    context = LaunchContext()
+    signatures = []
+    for filename, expected in [('only_robot.launch.py', 'factory'),
+                               ('only_robot_withstair.launch.py', 'factory_with_stairs')]:
+        spec = spec_from_file_location('checked_robot_entry', launch_dir / filename)
+        module = module_from_spec(spec)
+        spec.loader.exec_module(module)
+        defaults = {action.name: perform_substitutions(context, action.default_value)
+                    for action in module.generate_launch_description().entities
+                    if isinstance(action, DeclareLaunchArgument)}
+        assert defaults.pop('world') == expected
+        signatures.append((defaults, module.OPTIONAL_PARAMS))
+    assert signatures[0] == signatures[1]
+
+
 def _run_launch_service(probe, params_file, interrupt):
     from launch import LaunchDescription, LaunchService
     from launch.actions import (

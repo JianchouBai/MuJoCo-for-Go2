@@ -64,7 +64,7 @@ def generate_launch_description():
     share = FindPackageShare('go2_mujoco_sim')
     config = PathJoinSubstitution([share, 'config', 'simulation.yaml'])
     defaults = [
-        ('world', 'flat', 'Installed flat/building/factory/spiral_stairs scene or absolute path to a Go2 MJCF scene'),
+        ('world', 'factory_with_stairs', 'Installed flat/building/factory/two_floor_stairs/factory_with_stairs scene or absolute path to a Go2 MJCF scene'),
         ('lidar', 'mid360', 'Simulated LiDAR model'),
         ('controller', 'default', 'default flat policy or terrain Go2 RL Lab policy'),
         ('use_sim_time', 'true', 'Use the published simulation clock in ROS and RViz'),

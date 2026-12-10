@@ -41,11 +41,11 @@ DOWN = np.array([0.0, 0.0, -1.0])
 
 def world_path(name, installed_worlds):
     requested = Path(name).expanduser()
-    if name in ('flat', 'building', 'factory', 'spiral_stairs'):
+    if name in ('flat', 'building', 'factory', 'two_floor_stairs', 'factory_with_stairs'):
         return installed_worlds / f'{name}.xml'
     if requested.is_absolute() and requested.suffix == '.xml' and requested.is_file():
         return requested.resolve()
-    raise ValueError(f'Unknown world {name!r}. Choose flat, building, factory, spiral_stairs '
+    raise ValueError(f'Unknown world {name!r}. Choose flat, building, factory, two_floor_stairs, factory_with_stairs '
                      'or an absolute MJCF .xml path.')
 
 

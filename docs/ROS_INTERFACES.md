@@ -13,6 +13,8 @@
 
 RViz 默认以机身 `base_link` 为 Fixed Frame，从 Go2 后上方向前看。它通过 `base_link → livox_frame` 安装 TF 显示点云，抵消了默认装配中雷达向下的 30° 安装角。机器人自身在坡道上的俯仰仍会反映在画面中。
 
+两个机器人启动入口接受相同的参数。普通入口默认 `world:=factory`，带梯入口默认 `world:=factory_with_stairs`。两者都可传入 `world:=two_floor_stairs` 单独验证楼梯。窗口上限 `gui_fps:=30`，启动阴影 `gui_shadows:=false`，按 `S` 可切换。
+
 ## 对接本机 SLAM 和导航
 
 实机订阅与历史录包见 [Phase 0 实测](reports/phase0.md)。GLIM 的采集输入需要带 t 的扫描云与 IMU，FAST-LIO2 与 Funny 的 Avia 输入使用 Livox CustomMsg 和 IMU。Funny 原生 MID360 输入使用 26 B PointCloud2 和 IMU。仅使用 Phase 1 的 XYZ 适合 RViz 和几何检查。实测适配器已按各 profile 核对加速度单位、逐点时间、外参和 TF 发布权。[建图及定位](reports/phase4.md)和[导航](reports/phase5.md)记录了原始程序的启动命令、地图和误差。

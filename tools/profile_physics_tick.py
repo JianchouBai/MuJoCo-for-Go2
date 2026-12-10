@@ -8,7 +8,7 @@ from go2_mujoco_sim.core import Simulation
 from go2_mujoco_sim.node import world_path, terrain_clearance
 from go2_mujoco_sim.physical_obstacles import DEFAULT_OBSTACLE_CAPACITY
 
-world = sys.argv[1] if len(sys.argv) > 1 else 'spiral_stairs'
+world = sys.argv[1] if len(sys.argv) > 1 else 'two_floor_stairs'
 controller = sys.argv[2] if len(sys.argv) > 2 else 'terrain'
 backend = sys.argv[3] if len(sys.argv) > 3 else 'gpu_optimized'
 capacity = int(sys.argv[4]) if len(sys.argv) > 4 else DEFAULT_OBSTACLE_CAPACITY
