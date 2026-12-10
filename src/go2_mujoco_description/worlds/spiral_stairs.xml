@@ -1,0 +1,86 @@
+<mujoco model="go2_spiral_stairs">
+  <include file="models/unitree_go2/go2_mjx.xml"/>
+  <statistic center="1.55 1.45 2.15" extent="5.2"/>
+  <visual>
+    <global azimuth="55" elevation="-25"/>
+    <headlight ambient=".34 .36 .38" diffuse=".42 .42 .42" specular=".12 .12 .12"/>
+  </visual>
+  <custom><numeric name="viewer_overview_distance" data="9.7"/></custom>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1=".31 .42 .51"
+             rgb2=".64 .70 .72" width="256" height="1536"/>
+    <texture name="paving" type="2d" builtin="checker" rgb1=".24 .28 .28"
+             rgb2=".29 .33 .33" width="128" height="128"/>
+    <material name="plaza" texture="paving" texrepeat="1 1" texuniform="true"/>
+    <material name="cast_iron" rgba=".19 .24 .24 1" specular=".38" shininess=".45"/>
+    <material name="tread_plate" rgba=".47 .56 .55 1" specular=".22" shininess=".28"/>
+    <material name="rail_enamel" rgba=".92 .54 .13 1" specular=".42" shininess=".52"/>
+    <material name="concrete" rgba=".62 .62 .55 1"/>
+    <!-- A single convex plate, 2.15 m outer radius, with a rounded outer edge.
+         Lower and upper vertex rings share the same plan. Units are metres. -->
+    <mesh name="sector_plate" vertex="
+      0 -.145 .0942              0 -2.150 .0942
+      .179907363 -2.142459647 .0942   .358552805 -2.119891480 .0942
+      .534683257 -2.082453796 .0942   .036060034 -.140444558 .0942
+      0 -.145 .1592              0 -2.150 .1592
+      .179907363 -2.142459647 .1592   .358552805 -2.119891480 .1592
+      .534683257 -2.082453796 .1592   .036060034 -.140444558 .1592"/>
+  </asset>
+  <default>
+    <default class="stair_iron">
+      <geom group="1" material="cast_iron"/>
+    </default>
+  </default>
+  <worldbody>
+    <light pos="0 -4 7" dir=".25 .45 -1" directional="true"
+           diffuse=".85 .82 .76" specular=".22 .22 .22"/>
+    <geom name="ground" group="1" type="plane" size="0 0 .1" material="plaza"/>
+
+    <body name="spiral_staircase" pos="1.4 1.65 0" childclass="stair_iron">
+      <geom name="column_footing" type="cylinder" pos="0 0 .04" size=".29 .04" material="concrete"/>
+      <geom name="center_column" type="cylinder" pos="0 0 2.395" size=".16 2.395"/>
+      <geom name="column_cap" type="cylinder" pos="0 0 4.807" size=".18 .025" material="rail_enamel"/>
+
+      <!-- The entrance edge points toward -Y. From the spawn, approach along +X.
+           The measured 3.98 m rise is distributed over 25 equal steps in one turn.
+           Each plate advances 14.4 degrees and rises 159.2 mm.
+           The outer handrail segments meet at the posts, following the same helix. -->
+      <replicate count="25" offset="0 0 .1592" euler="0 0 .25132741228718">
+        <geom name="tread" type="mesh" mesh="sector_plate" material="tread_plate"/>
+        <geom name="column_collar" type="cylinder" pos="0 0 .1267" size=".183 .024"/>
+        <geom name="baluster" type="cylinder" size=".020" fromto="0 -2.11 .1267  0 -2.11 .90"/>
+        <geom name="midrail" type="capsule" size=".015"
+              fromto="0 -2.11 .46  .524735662 -2.043710470 .6192"/>
+        <geom name="handrail" type="capsule" size=".030" material="rail_enamel"
+              fromto="0 -2.11 .90  .524735662 -2.043710470 1.0592"/>
+      </replicate>
+    </body>
+
+    <!-- The deck starts flush against the last radial edge. Its tangential approach
+         is open across the entire stair lane and the far end is guarded. -->
+    <body name="upper_landing" pos="1.4 0 3.98" childclass="stair_iron">
+      <geom name="landing" type="box" pos="1.1 .16 -.045" size="1.1 .66 .045" material="tread_plate"/>
+      <geom name="deck_beam_outer" type="box" pos="1.1 -.40 -.14" size="1.1 .044 .05"/>
+      <geom name="deck_beam_inner" type="box" pos="1.1 .72 -.14" size="1.1 .044 .05"/>
+      <geom name="deck_pier_outer" type="box" pos="2.12 -.40 -2.075" size=".055 .055 1.905"/>
+      <geom name="deck_pier_inner" type="box" pos="2.12 .72 -2.075" size=".055 .055 1.905"/>
+      <geom name="entry_post_outer" type="cylinder" size=".020" fromto="0 -.46 0  0 -.46 .90"/>
+      <geom name="entry_post_inner" type="cylinder" size=".020" fromto="0 .78 0  0 .78 .90"/>
+      <geom name="corner_post_outer" type="cylinder" size=".020" fromto="2.16 -.46 0  2.16 -.46 .90"/>
+      <geom name="corner_post_inner" type="cylinder" size=".020" fromto="2.16 .78 0  2.16 .78 .90"/>
+      <geom name="outer_midrail" type="capsule" size=".015" fromto="0 -.46 .46  2.16 -.46 .46"/>
+      <geom name="end_midrail" type="capsule" size=".015" fromto="2.16 -.46 .46  2.16 .78 .46"/>
+      <geom name="inner_midrail" type="capsule" size=".015" fromto="2.16 .78 .46  0 .78 .46"/>
+      <geom name="outer_handrail" type="capsule" size=".030" material="rail_enamel"
+            fromto="0 -.46 .90  2.16 -.46 .90"/>
+      <geom name="end_handrail" type="capsule" size=".030" material="rail_enamel"
+            fromto="2.16 -.46 .90  2.16 .78 .90"/>
+      <geom name="inner_handrail" type="capsule" size=".030" material="rail_enamel"
+            fromto="2.16 .78 .90  0 .78 .90"/>
+    </body>
+  </worldbody>
+  <keyframe>
+    <key name="home" qpos="0 0 .278 1 0 0 0 .1 .9 -1.8 -.1 .9 -1.8 .1 .9 -1.8 -.1 .9 -1.8"
+         ctrl=".1 .9 -1.8 -.1 .9 -1.8 .1 .9 -1.8 -.1 .9 -1.8"/>
+  </keyframe>
+</mujoco>

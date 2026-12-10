@@ -1,4 +1,5 @@
 from contextlib import nullcontext
+from collections import deque
 from pathlib import Path
 import sys
 from threading import Event, Thread, current_thread, main_thread
@@ -32,10 +33,29 @@ def test_physics_timer_does_not_service_the_window():
             return self._viewer.is_running()
 
     window = Mock()
-    sim = Simulation(_viewer=window, _last_render_ns=0,
+    sim = Simulation(_viewer=window, _last_render_ns=0, _obstacle_edits=deque(maxlen=1),
                      _timeline=SimpleNamespace(advance=lambda: None))
     node.SimulationNode._tick(sim)
     assert not window.mock_calls
+
+
+def test_paused_physics_applies_latest_editor_layout_without_advancing_time():
+    from go2_mujoco_sim.obstacle_geometry import Obstacle
+
+    applied = []
+    edits = deque(maxlen=1)
+    sim = SimpleNamespace(_obstacle_edits=edits, _simulation=SimpleNamespace(
+        set_obstacles=applied.append), _timeline=node.SimulationTimeline(10))
+    sim._timeline.paused = True
+    edits.append((Obstacle('box', (1., 0.)),))
+    moved = (Obstacle('box', (2., 1.)),)
+    edits.append(moved)
+    node.SimulationNode._tick(sim)
+    edits.append(())
+    node.SimulationNode._tick(sim)
+    node.SimulationNode._tick(sim)
+    assert applied == [moved, ()]
+    assert sim._timeline.steps == 0
 
 
 def test_latest_snapshot_is_independent_and_reset_replaces_pre_pause_pose(model):

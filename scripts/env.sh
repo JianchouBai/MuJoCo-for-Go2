@@ -7,7 +7,7 @@ fi
 
 go2_mujoco_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 if [[ ! -x "$go2_mujoco_root/.venv/bin/python" ]]; then
-    printf 'Run %s/scripts/deploy_arm64.sh first.\n' "$go2_mujoco_root" >&2
+    printf 'Simulation venv missing. Follow the x86_64 installation steps in %s/docs/WSL2.md.\n' "$go2_mujoco_root" >&2
     unset go2_mujoco_root
     return 1
 fi

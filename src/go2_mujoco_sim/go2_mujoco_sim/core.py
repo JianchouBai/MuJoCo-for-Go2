@@ -9,6 +9,7 @@ from .controller import Go2Controller
 from .extensions import SiteSensors
 from .lidar import Mid360, TimedScan
 from .payload import add_payload, rpy_quat, vector3
+from .physical_obstacles import PhysicalObstacles, add_obstacle_bodies
 from .ros_interface import STEP_NS
 
 
@@ -17,7 +18,7 @@ class Simulation:
                  point_rate=200000, scan_hz=10, min_range=0.1, max_range=70.0,
                  imu_offset=(.011, .02329, -.04412), imu_rpy=(0, 0, 0),
                  range_noise_std=0., sensor_seed=0, controller="default", lidar_backend="cpu",
-                 lidar_batch_ms=40, payload_dir=None):
+                 lidar_batch_ms=40, payload_dir=None, obstacle_capacity=0):
         assets = Path(assets).resolve()
         xml = ET.parse(world)
         include = xml.find("include[@file='models/unitree_go2/go2_mjx.xml']")
@@ -65,7 +66,12 @@ class Simulation:
         for name, kind in (("mid360_gyro", mujoco.mjtSensor.mjSENS_GYRO),
                            ("mid360_accel", mujoco.mjtSensor.mjSENS_ACCELEROMETER)):
             spec.add_sensor(name=name, type=kind, objtype=mujoco.mjtObj.mjOBJ_SITE, objname="mid360_imu")
+        if obstacle_capacity:
+            add_obstacle_bodies(spec, obstacle_capacity)
         self.model = spec.compile()
+        self.physical_obstacles = (PhysicalObstacles(self.model, obstacle_capacity, max_range=max_range)
+                                   if obstacle_capacity else None)
+        self._obstacles = ()
         self._apply_torque = None
         if controller == "default":
             if self.model.opt.timestep != 0.004:
@@ -93,8 +99,21 @@ class Simulation:
                             step_ns=self.step_ns, backend=lidar_backend, lidar_batch_ms=lidar_batch_ms)
         self.reset()
 
+    def set_obstacles(self, obstacles):
+        """Apply a complete editor layout on the physics thread, between steps."""
+        layout = tuple(obstacles)
+        if self.physical_obstacles is None:
+            if layout:
+                raise ValueError("Set obstacle_capacity when creating a simulation with editable obstacles")
+            return
+        self.physical_obstacles.apply(self.data, layout)
+        self._obstacles = layout
+        mujoco.mj_forward(self.model, self.data)
+
     def reset(self):
         mujoco.mj_resetDataKeyframe(self.model, self.data, self.model.key("home").id)
+        if self.physical_obstacles is not None:
+            self.physical_obstacles.apply(self.data, self._obstacles)
         self.controller.reset()
         self.lidar.reset()
         self.steps = 0

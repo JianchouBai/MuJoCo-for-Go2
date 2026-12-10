@@ -20,6 +20,33 @@ def load_world(name):
     return Simulation(ASSETS, world_path(name, WORLDS), (.19, 0, .12), (0, 0, 0))
 
 
+def test_factory_floor_is_level_in_the_default_rviz_frame():
+    import yaml
+    from rclpy.time import Time
+    from tf2_ros import Buffer
+    from go2_mujoco_sim.state_messages import LIDAR_FRAME, mount_transforms
+
+    sim = Simulation(ASSETS, WORLDS / 'factory.xml', payload_dir=WORLDS.parent / 'payload')
+    points = sim.scan()
+    site = sim.data.site('lidar')
+    world = points @ site.xmat.reshape(3, 3).T + site.xpos
+    # Open floor just ahead of the robot at the factory spawn.
+    floor = points[(world[:, 0] > .7) & (world[:, 0] < 2.) & (abs(world[:, 1]) < 1.)]
+    assert len(floor) > 100
+
+    config = yaml.safe_load((ROOT / 'src/go2_mujoco_sim/config/go2.rviz').read_text())
+    frame = config['Visualization Manager']['Global Options']['Fixed Frame']
+    buffer = Buffer()
+    for transform in mount_transforms(sim.model, 'imu_link'):
+        buffer.set_transform_static(transform, 'simulation')
+    q = buffer.lookup_transform(frame, LIDAR_FRAME, Time()).transform.rotation
+    matrix = np.empty(9)
+    mujoco.mju_quat2Mat(matrix, [q.w, q.x, q.y, q.z])
+    # Translation has no effect on the height spread of a flat surface.
+    heights = floor @ matrix.reshape(3, 3)[2]
+    assert np.ptp(heights) < .001
+
+
 def test_factory_loads_from_another_directory_with_flat_home(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     (tmp_path / 'meshes').mkdir()
@@ -83,3 +110,27 @@ def test_factory_obstacles_stop_the_robot_but_leave_the_aisles_open():
         mujoco.mj_forward(model, data)
         touches_environment = any(static[c.geom1] != static[c.geom2] for c in data.contact)
         assert touches_environment == blocked, xy
+
+
+def test_placed_box_blocks_walking_go2_and_deletion_opens_the_route():
+    from go2_mujoco_sim.obstacle_geometry import Obstacle
+
+    sim = Simulation(ASSETS, WORLDS / 'factory.xml', obstacle_capacity=1)
+    box = Obstacle('box', (1., 0.))
+    sim.set_obstacles((box,))
+    sim.reset()  # Reset the robot for another trial in the same edited scene.
+    (box_id, _), = sim.physical_obstacles.ids_for((box,))
+    hit = False
+    for _ in range(750):
+        sim.step((.5, 0., 0.))
+        hit |= any(box_id in (c.geom1, c.geom2) for c in sim.data.contact)
+    assert hit
+    np.testing.assert_allclose(sim.data.geom_xpos[box_id], (1., 0., .25))
+    blocked_x = sim.data.qpos[0]
+    assert blocked_x < 1.
+
+    sim.set_obstacles(())
+    sim.reset()
+    for _ in range(750):
+        sim.step((.5, 0., 0.))
+    assert sim.data.qpos[0] > max(1., blocked_x + .5)

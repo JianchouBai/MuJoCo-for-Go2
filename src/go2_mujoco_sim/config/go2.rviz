@@ -33,7 +33,7 @@ Visualization Manager:
         Depth: 5
   Enabled: true
   Global Options:
-    Fixed Frame: livox_frame
+    Fixed Frame: base_link
     Background Color: 32; 36; 42
     Frame Rate: 30
   Tools:
@@ -51,7 +51,7 @@ Visualization Manager:
         Y: 0
         Z: -0.2
       Pitch: 0.6
-      Yaw: 3.7
+      Yaw: 3.14159265
       Target Frame: <Fixed Frame>
   Value: true
 Window Geometry:

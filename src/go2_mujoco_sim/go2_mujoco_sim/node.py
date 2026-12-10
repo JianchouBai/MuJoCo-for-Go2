@@ -1,6 +1,7 @@
 """Run the Go2 physics loop and publish its ROS 2 interfaces."""
 
 from array import array
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
@@ -40,11 +41,12 @@ DOWN = np.array([0.0, 0.0, -1.0])
 
 def world_path(name, installed_worlds):
     requested = Path(name).expanduser()
-    if name in ('flat', 'building', 'factory'):
+    if name in ('flat', 'building', 'factory', 'spiral_stairs'):
         return installed_worlds / f'{name}.xml'
     if requested.is_absolute() and requested.suffix == '.xml' and requested.is_file():
         return requested.resolve()
-    raise ValueError(f'Unknown world {name!r}. Choose flat, building, factory or an absolute MJCF .xml path.')
+    raise ValueError(f'Unknown world {name!r}. Choose flat, building, factory, spiral_stairs '
+                     'or an absolute MJCF .xml path.')
 
 
 def terrain_clearance(model, data, origin):
@@ -112,6 +114,7 @@ class SimulationNode(Node):
             raise ValueError('Set GO2_MUJOCO_ASSETS or pass the assets launch argument')
 
         from .core import Simulation
+        from .physical_obstacles import DEFAULT_OBSTACLE_CAPACITY
 
         self._sensor_mode = config['sensor_mode']
         if self._sensor_mode not in ('timed', 'snapshot'):
@@ -137,6 +140,7 @@ class SimulationNode(Node):
             range_noise_std=config['range_noise_std'], sensor_seed=lidar_seed,
             imu_offset=config['imu_offset'], imu_rpy=config['imu_rpy'], controller=config['controller'],
             lidar_backend=config['lidar_backend'], lidar_batch_ms=config['lidar_batch_ms'],
+            obstacle_capacity=DEFAULT_OBSTACLE_CAPACITY if config['gui'] else 0,
         )
         self._timeline = SimulationTimeline(config['scan_hz'], self._simulation.step_ns)
         model = self._simulation.model
@@ -150,6 +154,9 @@ class SimulationNode(Node):
             QoSProfile(depth=COMMAND_DEPTH, reliability=ReliabilityPolicy.RELIABLE),
         )
         self._viewer = None
+        # The window publishes complete immutable layouts. The physics thread needs only
+        # the most recent one, even if many mouse movements arrive between two steps.
+        self._obstacle_edits = deque(maxlen=1)
 
         self._clock_publisher = self.create_publisher(
             ClockMsg, '/clock', QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
@@ -179,7 +186,9 @@ class SimulationNode(Node):
         if config['gui']:
             from .render_window import SimulationWindow
 
-            self._viewer = SimulationWindow(model, self._simulation.data, config['gui_fps'])
+            self._viewer = SimulationWindow(model, self._simulation.data, config['gui_fps'],
+                                            physical_obstacles=self._simulation.physical_obstacles,
+                                            on_obstacles_changed=self._obstacle_edits.append)
         backend = config['lidar_backend']
         device = self._simulation.lidar.device_name
         self.get_logger().info(
@@ -267,6 +276,8 @@ class SimulationNode(Node):
                 self._truth_broadcaster.sendTransform(truth_transform(odom))
 
     def _tick(self):
+        if self._obstacle_edits:
+            self._simulation.set_obstacles(self._obstacle_edits.popleft())
         tick = self._timeline.advance()
         if tick is not None:
             was_fallen = self._commands.fallen
