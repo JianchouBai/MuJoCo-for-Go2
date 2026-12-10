@@ -207,7 +207,7 @@ python tools/lidar_benchmark.py .runtime/soak-new --case E --world factory --sec
 | 解耦，20 FPS | 0.654 | 0.108 | 0.714 | 19.75 | 18.50 |
 | 解耦，30 FPS | 0.655 | 0.097 | 0.693 | 16.25 | 15.19 |
 
-交换缓冲约占绘制墙钟时间的 94%，其等待已移到窗口线程。8,000 束内核及 CUDA 平均等待未随 GUI 刷新率增加而延长。20 FPS 档的小幅 RTF 波动、4,000 束的均值差异，以及整卡占用率，都不足以确定显存带宽饱和。这里没有测得每任务显存带宽。15 FPS 为本机默认折中；四档结果均来自短测。
+交换缓冲约占绘制墙钟时间的 94%，其等待已移到窗口线程。8,000 束内核及 CUDA 平均等待未随 GUI 刷新率增加而延长。20 FPS 档的小幅 RTF 波动、4,000 束的均值差异，以及整卡占用率，都不足以确定显存带宽饱和。这里没有测得每任务显存带宽。15 FPS 是该次测试时的默认值；四档结果均来自短测。
 
 状态交接参考 [MuJoCo Studio 的快照及私有显示数据](https://mujoco.readthedocs.io/en/stable/studio/architecture.html#thread-model)。[Unitree 的 Python 示例](https://github.com/unitreerobotics/unitree_mujoco/blob/main/simulate_python/unitree_mujoco.py)也分别运行仿真和显示，两者通过一把锁访问同一份状态。本项目只在交换快照引用时持锁。
 

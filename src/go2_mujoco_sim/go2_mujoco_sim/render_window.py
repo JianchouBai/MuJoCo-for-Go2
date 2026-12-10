@@ -12,6 +12,28 @@ from .obstacle_geometry import (
 from .obstacle_toolbar import draw_toolbar, toolbar_hit
 
 
+# The bindings expose scene.geoms as a tuple of mutable mjvGeom views, so
+# compaction must copy the native fields into the existing destination view.
+_GEOM_FIELDS = tuple(name for name, prop in vars(mujoco.MjvGeom).items()
+                     if isinstance(prop, property))
+
+
+def _hide_inactive_obstacles(scene, inactive_ids):
+    if not inactive_ids:
+        return
+    kept = 0
+    geoms = scene.geoms
+    for index, geom in enumerate(geoms[:scene.ngeom]):
+        if geom.objtype == mujoco.mjtObj.mjOBJ_GEOM and geom.objid in inactive_ids:
+            continue
+        if kept != index:
+            destination = geoms[kept]
+            for name in _GEOM_FIELDS:
+                setattr(destination, name, getattr(geom, name))
+        kept += 1
+    scene.ngeom = kept
+
+
 class LatestState:
     """One producer, one viewer. Only the pending array reference is locked."""
 
@@ -43,11 +65,11 @@ class LatestState:
 
 
 class SimulationWindow:
-    def __init__(self, model, data, fps=15, *, physical_obstacles=None, on_obstacles_changed=None):
+    def __init__(self, model, data, fps=30, *, shadows=False, physical_obstacles=None, on_obstacles_changed=None):
         import glfw
 
-        if fps <= 0:
-            raise ValueError('gui_fps must be positive')
+        if isinstance(fps, bool) or not isinstance(fps, (int, np.integer)) or fps <= 0:
+            raise ValueError('gui_fps must be a positive integer')
         if not glfw.init():
             raise RuntimeError('GLFW could not initialize a display. Set gui:=false for headless use.')
 
@@ -63,6 +85,7 @@ class SimulationWindow:
         self._on_obstacles_changed = on_obstacles_changed
         self._obstacles = ()
         self._obstacle_ids = ()
+        self._inactive_obstacle_ids = physical_obstacles.geom_ids if physical_obstacles is not None else frozenset()
         self._tool = None
         self._full_kind = None
         self._selected = None
@@ -96,6 +119,7 @@ class SimulationWindow:
             # F can start tracking even when a scene opens on its free camera.
             self._camera.trackbodyid = model.body('base').id
             self._scene = mujoco.MjvScene(model, maxgeom=2000)
+            self._scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = shadows
             self._render_context = mujoco.MjrContext(model, mujoco.mjtFontScale.mjFONTSCALE_150)
             # Establish the tracked focus even if input arrives before the first draw.
             mujoco.mjv_updateCamera(model, self._data, self._camera, self._scene)
@@ -169,6 +193,8 @@ class SimulationWindow:
         self._obstacles = obstacles
         if self._physical_obstacles is not None:
             self._obstacle_ids = self._physical_obstacles.ids_for(obstacles)
+            self._inactive_obstacle_ids = self._physical_obstacles.geom_ids.difference(
+                gid for gid, _ in self._obstacle_ids)
             self._apply_obstacle_poses(self._data)
             mujoco.mj_forward(self._model, self._data)
         if self._on_obstacles_changed is not None:
@@ -294,6 +320,9 @@ class SimulationWindow:
                 self._glfw.set_window_should_close(window, True)
         elif key in (self._glfw.KEY_DELETE, self._glfw.KEY_BACKSPACE):
             self._delete_selected()
+        elif key == self._glfw.KEY_S:
+            flag = mujoco.mjtRndFlag.mjRND_SHADOW
+            self._scene.flags[flag] = not self._scene.flags[flag]
         elif key == self._glfw.KEY_F:
             self._camera.type = self._mujoco.mjtCamera.mjCAMERA_TRACKING
             self._mujoco.mjv_updateCamera(self._model, self._data, self._camera, self._scene)
@@ -323,6 +352,7 @@ class SimulationWindow:
             self._model, self._data, self._option, None, self._camera,
             mujoco.mjtCatBit.mjCAT_ALL, self._scene,
         )
+        _hide_inactive_obstacles(self._scene, self._inactive_obstacle_ids)
         self._base_geoms = self._scene.ngeom
         if self._physical_obstacles is None:
             add_obstacle_geoms(self._scene, self._obstacles, self._selected, self._preview())

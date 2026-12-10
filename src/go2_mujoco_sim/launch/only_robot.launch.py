@@ -17,7 +17,8 @@ from launch_ros.substitutions import FindPackageShare
 # Empty launch arguments leave corresponding values in params_file in effect.
 OPTIONAL_PARAMS = {
     'robot_model': (str, 'Select the CAD assembly with MID-360 (default) or the stock Go2'),
-    'gui_fps': (int, 'Maximum MuJoCo window refresh rate in frames per wall second'),
+    'gui_fps': (int, 'Maximum MuJoCo window refresh rate in frames per wall second (default 30)'),
+    'gui_shadows': (bool, 'Show shadows at window startup (default false)'),
     'lidar_backend': (str, 'MID360 raycasting backend: gpu (default), gpu_optimized or cpu'),
     'lidar_batch_ms': (int, 'GPU optimized timed scan batch window in simulation milliseconds'),
     'sensor_mode': (str, 'timed (default) or snapshot'),

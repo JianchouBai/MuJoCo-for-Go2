@@ -6,14 +6,14 @@
 
 ### 本机启动优化版仿真
 
-在这台已部署的 WSL2 主机上，新开一个 Bash 终端，复制并运行整段命令即可打开工厂场景。窗口以 15 FPS 为目标独立刷新，MID360 使用 40 ms 批处理并保留运动畸变。按 `Ctrl+C` 退出。
+在这台已部署的 WSL2 主机上，新开一个 Bash 终端，复制并运行整段命令即可打开工厂场景。窗口以 30 FPS 为上限独立刷新，MID360 使用 40 ms 批处理并保留运动畸变。按 `Ctrl+C` 退出。
 
 ```bash
 cd /home/bjc-go2/WorkSpace/ws_mujoco && \
   source scripts/env.sh && \
   source install/setup.bash && \
   ros2 launch go2_mujoco_sim only_robot.launch.py \
-    world:=factory gui:=true gui_fps:=15 rviz:=false \
+    world:=factory gui:=true gui_fps:=30 rviz:=false \
     lidar_backend:=gpu_optimized lidar_batch_ms:=40 sensor_mode:=timed
 ```
 
@@ -86,13 +86,14 @@ ros2 service call /go2_mujoco_sim/resume std_srvs/srv/Trigger '{}'
 
 ### MuJoCo 窗口视角
 
-启动时设置 `gui:=true`，将鼠标指针放在 **Go2 MuJoCo** 窗口内。环形楼梯以全景打开，其他内置场景起初跟随机器狗。`gui_fps` 单独设置窗口目标刷新率，默认 15。窗口显示最新物理状态，暂停后也可操作相机。工厂场景在本机默认刷新率下实测 RTF 0.999、点云 9.980 Hz。[四档 GUI 实测](docs/reports/lidar-batching/README.md#gui-渲染解耦)
+启动时设置 `gui:=true`，将鼠标指针放在 **Go2 MuJoCo** 窗口内。环形楼梯以全景打开，其他内置场景起初跟随机器狗。`gui_fps` 单独设置窗口目标刷新率，默认 30 FPS。阴影默认关闭；可用 `gui_shadows:=true` 启动时开启。窗口显示最新物理状态，暂停后也可操作相机。早期工厂场景在 15 FPS 档实测 RTF 0.999、点云 9.980 Hz。[四档 GUI 实测](docs/reports/lidar-batching/README.md#gui-渲染解耦)
 
 | 操作 | 效果 |
 | --- | --- |
 | 在空白处按住左键拖动 | 绕当前焦点旋转。跟随时可以从不同角度观察机器狗。 |
 | 按住右键拖动 | 在画面内平移。松手后焦点留在选定位置，可以继续绕此处旋转。 |
 | 向上 / 向下滚动滚轮 | 拉近 / 拉远。 |
+| 按 `S` | 切换窗口阴影。 |
 | 按 `F` | 重新跟随机器狗，保留当前角度和距离。 |
 
 ### 在工厂窗口放置临时障碍物

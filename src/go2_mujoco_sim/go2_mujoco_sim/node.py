@@ -74,7 +74,8 @@ class SimulationNode(Node):
             'lidar_batch_ms': 40,
             'controller': 'default',
             'gui': False,
-            'gui_fps': 15,
+            'gui_fps': 30,
+            'gui_shadows': False,
             'demo_forward': False,
             'max_vx': 1.0,
             'max_vy': 0.6,
@@ -106,6 +107,8 @@ class SimulationNode(Node):
             ).value
             for name, default in defaults.items()
         }
+        if config['gui_fps'] <= 0:
+            raise ValueError('gui_fps must be a positive integer')
         if config['lidar'] != 'mid360':
             raise ValueError(f"Unsupported LiDAR {config['lidar']!r}; choose mid360")
         if config['robot_model'] not in ('assembly', 'stock'):
@@ -187,6 +190,7 @@ class SimulationNode(Node):
             from .render_window import SimulationWindow
 
             self._viewer = SimulationWindow(model, self._simulation.data, config['gui_fps'],
+                                            shadows=config['gui_shadows'],
                                             physical_obstacles=self._simulation.physical_obstacles,
                                             on_obstacles_changed=self._obstacle_edits.append)
         backend = config['lidar_backend']

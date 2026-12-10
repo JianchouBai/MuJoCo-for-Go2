@@ -42,7 +42,7 @@ class Mouse:
 def display(monkeypatch):
     display = Mock(spec=glfw)
     for name in ('MOUSE_BUTTON_LEFT', 'MOUSE_BUTTON_RIGHT', 'PRESS', 'RELEASE', 'KEY_F',
-                 'KEY_ESCAPE', 'KEY_DELETE', 'KEY_BACKSPACE'):
+                 'KEY_ESCAPE', 'KEY_DELETE', 'KEY_BACKSPACE', 'KEY_S'):
         setattr(display, name, getattr(glfw, name))
     display.get_window_size.return_value = (640, 400)
     display.get_framebuffer_size.return_value = (1280, 800)
@@ -84,6 +84,55 @@ def physical_viewer(display, request):
                               on_obstacles_changed=changes.append)
     yield window, Mouse(display, window._window), live, changes
     window.close()
+
+
+def test_default_frame_rate_and_shadow_toggle(viewer):
+    window, mouse = viewer
+    flag = mujoco.mjtRndFlag.mjRND_SHADOW
+    assert window._frame_period == pytest.approx(1 / 30)
+    for expected in (False, True, False):
+        window.render()
+        assert bool(window._scene.flags[flag]) is expected
+        mouse.emit(mouse.display.set_key_callback, glfw.KEY_S, 0, glfw.PRESS, 0)
+
+
+def test_requested_shadows_are_enabled_at_open(display):
+    model = mujoco.MjModel.from_xml_string('<mujoco><worldbody><body name="base"/></worldbody></mujoco>')
+    window = SimulationWindow(model, mujoco.MjData(model), shadows=True)
+    try:
+        window.render()
+        assert window._scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW]
+    finally:
+        window.close()
+
+
+@pytest.mark.parametrize('physical_viewer', [2], indirect=True)
+def test_only_active_slots_reach_renderer(physical_viewer, monkeypatch):
+    from go2_mujoco_sim.obstacle_geometry import Obstacle
+
+    window, _, _, _ = physical_viewer
+    geom_type = mujoco.mjtObj.mjOBJ_GEOM
+    model = window._model
+    pool = window._physical_obstacles
+    layouts = [(), (Obstacle('cylinder', (2., 1.)),), (Obstacle('box', (3., 0.)),
+               Obstacle('cylinder', (2., 1.))), ()]
+    for layout in layouts:
+        window._set_obstacles(layout)
+        expected = {gid for gid, _ in pool.ids_for(layout)}
+
+        def inspect_render(viewport, scene, context):
+            rendered = {geom.objid: geom for geom in scene.geoms[:scene.ngeom]
+                        if geom.objtype == geom_type}
+            assert rendered.keys() & pool.geom_ids == expected
+            assert len(rendered) == scene.ngeom == window._base_geoms
+            assert set(rendered) == (set(range(model.ngeom)) - pool.geom_ids) | expected
+            for gid, geom in rendered.items():
+                assert geom.type == model.geom_type[gid]
+                np.testing.assert_allclose(geom.pos, window._data.geom_xpos[gid], atol=1e-6)
+                np.testing.assert_allclose(geom.rgba, model.geom_rgba[gid])
+
+        monkeypatch.setattr(mujoco, 'mjr_render', inspect_render)
+        window.render()
 
 
 def test_spiral_overview_frames_the_stair_and_rotates_before_following_go2(display):

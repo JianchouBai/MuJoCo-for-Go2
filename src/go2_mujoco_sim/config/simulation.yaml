@@ -1,6 +1,8 @@
 /**:
   ros__parameters:
     robot_model: assembly
+    gui_fps: 30
+    gui_shadows: false
     # To override the selected model's aperture, set mount_xyz (metres) or mount_rpy (radians)
     # to a three-element double array in the base_link frame.
     point_rate: 200000

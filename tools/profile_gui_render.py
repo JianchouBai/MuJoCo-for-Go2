@@ -10,7 +10,7 @@ from go2_mujoco_sim.physical_obstacles import DEFAULT_OBSTACLE_CAPACITY
 from go2_mujoco_sim.render_window import SimulationWindow
 from go2_mujoco_sim.livox_messages import make_serialized_clouds
 
-world = sys.argv[1]; fps = float(sys.argv[2]); duration = float(sys.argv[3]); backend = sys.argv[4] if len(sys.argv) > 4 else 'gpu_optimized'; nophys = len(sys.argv) > 5 and sys.argv[5] == 'nophys'
+world = sys.argv[1]; fps = int(sys.argv[2]); duration = float(sys.argv[3]); backend = sys.argv[4] if len(sys.argv) > 4 else 'gpu_optimized'; nophys = len(sys.argv) > 5 and sys.argv[5] == 'nophys'
 desc = get_package_share_path('go2_mujoco_description')
 sim = Simulation(Path(os.environ['GO2_MUJOCO_ASSETS']), world_path(world, desc / 'worlds'),
                  payload_dir=desc / 'payload', controller='terrain', lidar_backend=backend,
@@ -21,10 +21,11 @@ if os.environ.get('QUALITY'):
 q = sim.model.vis.quality
 print('quality slices/stacks/quads', q.numslices, q.numstacks, q.numquads, 'prim types',
       {int(t): int(n) for t, n in zip(*np.unique(sim.model.geom_type[sim.model.geom_group == 1], return_counts=True))}, flush=True)
-win = SimulationWindow(sim.model, sim.data, 1000 if fps <= 0 else fps,
-                       physical_obstacles=sim.physical_obstacles, on_obstacles_changed=lambda o: None)
-print('GL:', __import__('OpenGL.GL', fromlist=['x']).glGetString(0x1F01) if False else '', flush=True)
 toggles = set(filter(None, os.environ.get('TOGGLES', '').split(',')))
+win = SimulationWindow(sim.model, sim.data, 1000 if fps <= 0 else fps,
+                       physical_obstacles=sim.physical_obstacles, shadows='shadow' in toggles)
+from OpenGL import GL
+print('GL renderer:', GL.glGetString(GL.GL_RENDERER).decode(), flush=True)
 if 'noskybox' in toggles: win._scene.flags[mujoco.mjtRndFlag.mjRND_SKYBOX] = 0
 if 'noshadow' in toggles: win._scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = 0
 if 'noreflect' in toggles: win._scene.flags[mujoco.mjtRndFlag.mjRND_REFLECTION] = 0
@@ -100,5 +101,6 @@ print(f'  achieved render FPS {frames / wall:.1f}   physics RTF {(phys["steps"] 
 for k in ('apply', 'upd', 'rend', 'swap', 'frame'):
     v = np.array(acc[k]) if acc[k] else np.zeros(1)
     print(f'  {k:6s} mean {v.mean():7.2f}  p50 {np.median(v):7.2f}  p95 {np.percentile(v,95):7.2f}  max {v.max():7.2f} ms')
-v = np.array(phys['pub']); print(f'  cloud serialize mean {v.mean():.2f} ms  n={len(v)}')
+if phys['pub']:
+    print(f"  cloud serialize mean {np.mean(phys['pub']):.2f} ms  n={len(phys['pub'])}")
 win.close()
