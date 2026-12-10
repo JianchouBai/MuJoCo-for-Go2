@@ -18,6 +18,9 @@ from go2_mujoco_sim.node import terrain_clearance
 
 FOOT_NAMES = ('FL', 'FR', 'RL', 'RR')
 STAIR_SITES = ('stairs_approach', 'stairs_turn1', 'stairs_turn2', 'stairs_exit')
+ROOF_SITES = ('stairs_approach', 'stairs_turn1', 'stairs_turn1_out', 'stairs_turn2',
+              'stairs_turn2_out', 'stairs_threshold', 'stairs_exit')
+END_SUPPORT = {'two_floor_stairs': 'stairs_upper_deck', 'factory_with_stairs': 'northeast_building'}
 STOP = (0., 0., 0.)
 
 
@@ -29,7 +32,8 @@ def route_for(world, sim):
     elif world == 'building':
         waypoints = [[1., -1.6, 0.], [6.25, -1.6, 0.], [17.5, -1.6, 1.8]]
     else:
-        waypoints = [sim.data.site(name).xpos.copy() for name in STAIR_SITES]
+        sites = ROOF_SITES if world == 'factory_with_stairs' else STAIR_SITES
+        waypoints = [sim.data.site(name).xpos.copy() for name in sites]
         entry_direction = waypoints[1][:2] - waypoints[0][:2]
         entry_direction /= np.linalg.norm(entry_direction)
         approach = waypoints[0].copy()
@@ -57,13 +61,16 @@ def body_command(xy, rotation, start, goal, speed):
             float(np.clip(2.6 * error, -1., 1.)))
 
 
-def walk(sim, route, speed):
+def walk(sim, route, speed, required_support=None):
     data, model = sim.data, sim.model
     robot = model.body_rootid[model.geom_bodyid] == model.body('base').id
     feet = {model.geom(name).id: name for name in FOOT_NAMES}
+    support_id = model.geom(required_support).id if required_support is not None else None
+    contact_force = np.zeros(6)
     command = STOP
     target = 1
     last_progress = settle_at = 0.
+    stable_since = None
     nearest = float('inf')
     peak_contacts = peak_self_contacts = 0
     min_clearance = float('inf')
@@ -92,14 +99,18 @@ def walk(sim, route, speed):
         pairs = data.contact.geom
         peak_contacts = max(peak_contacts, data.ncon)
         peak_self_contacts = max(peak_self_contacts, int(np.count_nonzero(robot[pairs].all(axis=1))))
-        grounded, nonfoot_now = set(), set()
-        for a, b in pairs:
+        grounded, loaded_feet, nonfoot_now = set(), set(), set()
+        for contact_id, (a, b) in enumerate(pairs):
             if robot[a] == robot[b]:
                 continue
             part, ground = (a, b) if robot[a] else (b, a)
             if part in feet:
                 grounded.add(feet[part])
                 footsteps.add(model.geom(ground).name)
+                if settle_at and ground == support_id:
+                    mujoco.mj_contactForce(model, data, contact_id, contact_force)
+                    if contact_force[0] > .001:
+                        loaded_feet.add(feet[part])
             else:
                 nonfoot_now.add((part, ground))
         if nonfoot_now:
@@ -113,11 +124,25 @@ def walk(sim, route, speed):
             break
         distance = np.linalg.norm(route[target, :2] - pos[:2])
         if settle_at:
-            if data.time - settle_at >= 1.:
-                stable = (distance < .25 and abs(support - route[-1, 2]) < .04
-                          and np.linalg.norm(data.qvel[:3]) < .15 and len(grounded) >= 3)
+            stable = (distance < .25 and abs(support - route[-1, 2]) < .04
+                      and np.linalg.norm(data.qvel[:3]) < .15 and len(grounded) >= 3)
+            if support_id is None and data.time - settle_at >= 1.:
                 status = 'reached' if stable else 'did_not_settle'
                 break
+            if support_id is not None:
+                # The terrain policy levels the base after stopping. Require a full
+                # second of loaded contact on the target surface after that transition.
+                if stable and len(loaded_feet) >= 3:
+                    if stable_since is None:
+                        stable_since = data.time
+                    if data.time - stable_since >= 1.:
+                        status = 'reached'
+                        break
+                else:
+                    stable_since = None
+                if data.time - settle_at >= 6.:
+                    status = 'did_not_settle'
+                    break
         elif distance < .12 and abs(support - route[target, 2]) < .08:
             waypoints_reached.append(round(data.time, 3))
             command = STOP
@@ -137,14 +162,18 @@ def walk(sim, route, speed):
     else:
         status = 'timeout'
     normal_forces = Counter()
-    force = np.zeros(6)
     for contact_id, (a, b) in enumerate(data.contact.geom):
         if robot[a] == robot[b]:
             continue
         part, ground = (a, b) if robot[a] else (b, a)
-        mujoco.mj_contactForce(model, data, contact_id, force)
-        normal_forces[part, ground] += float(force[0])
+        mujoco.mj_contactForce(model, data, contact_id, contact_force)
+        normal_forces[part, ground] += float(contact_force[0])
+    support_check = {}
+    if required_support is not None:
+        support_check = {'required_end_support': required_support, 'feet_on_end_support': sorted(loaded_feet),
+                         'stable_end_support_s': round(data.time - stable_since, 3) if stable_since else 0.}
     return {
+        **support_check,
         'result': status, 'elapsed_sim_s': round(data.time, 3), 'target_index': target,
         'start_waypoints_xyz_m': route.round(4).tolist(), 'arrival_times_sim_s': waypoints_reached,
         'end_xyz_m': pos.round(4).tolist(), 'end_support_z_m': round(support, 4),
@@ -187,9 +216,11 @@ def main():
     for world in args.worlds:
         sim = Simulation(assets, description/'worlds'/f'{world}.xml', payload_dir=description/'payload',
                          controller=args.controller, collision_profile=args.collision_profile)
+        required_support = END_SUPPORT.get(world)
         report = dict(world=world, robot_model='assembly', controller=args.controller,
                       collision_profile=args.collision_profile,
-                      max_forward_reference_mps=args.speed, **walk(sim, route_for(world, sim), args.speed))
+                      max_forward_reference_mps=args.speed,
+                      **walk(sim, route_for(world, sim), args.speed, required_support))
         print(json.dumps(report, allow_nan=False), flush=True)
         results.append(report)
     if args.output:

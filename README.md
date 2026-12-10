@@ -21,7 +21,7 @@ cd ~/WorkSpace/ws_GasTrace/simulators/ws_mujoco && \
 
 ### 点云楼梯和两个工厂入口
 
-首次使用地形策略时，从仿真子模块运行 `python3 tools/terrain_policy/fetch.py` 下载约 6.2 MiB 的模型。加载仿真环境后，从下面三条命令中选一条。第一条打开普通工厂，第二条打开北侧油罐旁带楼梯的工厂，第三条用于在独立楼梯旁测试。
+首次使用地形策略时，从仿真子模块运行 `python3 tools/terrain_policy/fetch.py` 下载约 6.2 MiB 的模型。加载仿真环境后，从下面三条命令中选一条。第一条打开普通工厂，第二条打开通往厂房屋顶的楼梯，第三条用于在独立楼梯旁测试。
 
 ```bash
 ros2 launch go2_mujoco_sim only_robot.launch.py controller:=terrain gui:=true rviz:=true lidar_backend:=gpu_optimized
@@ -31,7 +31,9 @@ ros2 launch go2_mujoco_sim only_robot.launch.py world:=two_floor_stairs controll
 
 通过 ROS 启动 `flat`、`building` 和 `factory` 时，Go2 默认从 GasTrace 初始位置 (60, −20, 0.32) m 出发，朝向为 π 弧度。`two_floor_stairs` 和 `factory_with_stairs` 默认使用场景原点的站姿。各场景均可显式指定 `spawn_x`、`spawn_y`、`spawn_z` 和 `spawn_yaw`，重置时返回指定位置。
 
-楼梯按三楼到四楼的点云重建。三个梯段和两个转角平台连接上下楼面，原点附近楼面高差约 **3.98 m**。MID360 扫描合并的三角网格，足端接触由逐级凸碰撞体计算。[点云测量与实走记录](docs/reports/mujoco-improvements/README.md)
+工厂的楼梯贴在六个储罐东侧厂房的南边。Go2 从地面沿三跑折返，每跑 25 级，经 4 m 和 8 m 的平台，到 12 m 处直接踏上原建筑屋面。单级高 0.16 m、深 0.296 m，梯道净宽 2.06 m。侧墙沿梯段和转角连续，入口与屋顶出口敞开。[工厂楼梯实景](docs/reports/mujoco-improvements/factory-roof-stairs.png)
+
+要在梯口朝向第一跑启动，可在第二条命令后追加 `spawn_x:=54.79 spawn_y:=10.5 spawn_yaw:=1.5708`。独立的 `two_floor_stairs` 保留原点云的 8、9、8 级和 **3.984 m** 楼层高差。[点云测量与实走记录](docs/reports/mujoco-improvements/README.md)
 
 复测可运行 `python tools/measure_stairs_pcd.py --output /tmp/go2-stairs`。脚本从工作区的 `Resource/Map/3th_to_4th_floor` 读取点云。若数据另存，可用 `--input` 指定含 `GroundMap.pcd` 和 `GlobalMap.pcd` 的目录。
 

@@ -41,7 +41,7 @@ timed 模式以首个有效回波的发射时刻作帧头，其余回波记录�
 
 开启窗口时，仿真模型为正方体和圆柱体各预留 16 个世界坐标系下的 mocap 刚体。每个物体用同一几何体参与接触和组 1 环境射线求交。窗口把确认、移动和删除后的完整布置交给物理线程，物理线程在步进前应用最新布置。暂停期间也会处理编辑，重置机器人后会恢复当前布置。预览和选中高亮由绘制线程处理。无窗口启动默认使用原场景模型。
 
-world 参数选择装有同一 Go2 的 MJCF。两个独立 launch 入口共享启动参数，默认分别加载 `factory` 和 `factory_with_stairs`。此外可选择 `flat`、`building` 和独立的 `two_floor_stairs`。`factory_with_stairs` 与 `two_floor_stairs` 共用实测几何，组 1 的材质网格供窗口和 MID360 使用，组 3 的逐级凸体供接触求解。building 包含上下两层、坡道与楼梯。导航以外部 Funny 作为地图定位所有者，仿真器持有安装 TF，适配器从实际安装 TF 和定位结果发布 map→base_link 及 /funny_odom。原有 DDDMR 在其进程中进行全局规划、局部路径及碰撞评分，/cmd_vel 是仿真控制器输入。平地目标的真值评估在导航进程外进行。
+world 参数选择装有同一 Go2 的 MJCF。两个独立 launch 入口共享启动参数，默认分别加载 `factory` 和 `factory_with_stairs`。此外可选择 `flat`、`building` 和独立的 `two_floor_stairs`。`two_floor_stairs` 保留实测的 25 级与 3.984 m 高差。`factory_with_stairs` 按实测踏步尺度建成三跑 75 级，贴合原厂房南侧并通往 12 m 屋面。两种场景均从通行面和侧墙几何生成模型，组 1 的材质网格供窗口和 MID360 使用，组 3 的逐级凸体供接触求解。building 包含上下两层、坡道与楼梯。导航以外部 Funny 作为地图定位所有者，仿真器持有安装 TF，适配器从实际安装 TF 和定位结果发布 map→base_link 及 /funny_odom。原有 DDDMR 在其进程中进行全局规划、局部路径及碰撞评分，/cmd_vel 是仿真控制器输入。平地目标的真值评估在导航进程外进行。
 
 新传感器通过 Simulation.extensions.register 注册于编译后的 MJCF 站点。回调接收不可变的站点世界位姿和采样仿真时间。迭代预算和扩展调用示例见[性能与扩展报告](reports/phase6.md)。
 

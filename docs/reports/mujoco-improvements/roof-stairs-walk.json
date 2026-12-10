@@ -1,0 +1,436 @@
+[
+  {
+    "world": "factory_with_stairs",
+    "robot_model": "assembly",
+    "controller": "terrain",
+    "collision_profile": "full",
+    "max_forward_reference_mps": 0.83,
+    "required_end_support": "northeast_building",
+    "feet_on_end_support": [
+      "FL",
+      "FR",
+      "RL",
+      "RR"
+    ],
+    "stable_end_support_s": 1.005,
+    "result": "reached",
+    "elapsed_sim_s": 137.69,
+    "target_index": 8,
+    "start_waypoints_xyz_m": [
+      [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      [
+        54.79,
+        10.05,
+        0.0
+      ],
+      [
+        54.79,
+        12.55,
+        0.0
+      ],
+      [
+        54.79,
+        21.9,
+        4.0
+      ],
+      [
+        57.01,
+        21.9,
+        4.0
+      ],
+      [
+        57.01,
+        12.38,
+        8.0
+      ],
+      [
+        59.23,
+        12.38,
+        8.0
+      ],
+      [
+        59.23,
+        23.0,
+        12.0
+      ],
+      [
+        59.23,
+        25.2,
+        12.0
+      ]
+    ],
+    "arrival_times_sim_s": [
+      73.34,
+      77.965,
+      91.545,
+      95.925,
+      110.725,
+      115.155,
+      131.53,
+      134.735
+    ],
+    "end_xyz_m": [
+      59.2254,
+      25.1297,
+      12.3442
+    ],
+    "end_support_z_m": 12.0,
+    "end_target_xy_error_m": 0.0704,
+    "end_linear_speed_mps": 0.0097,
+    "traveled_xy_m": 94.6202,
+    "max_support_z_m": 12.0,
+    "min_base_clearance_m": 0.2437,
+    "max_tilt_deg": 36.52,
+    "peak_contacts": 20,
+    "peak_robot_self_contacts": 0,
+    "end_feet_in_contact": [
+      "FL",
+      "FR",
+      "RL",
+      "RR"
+    ],
+    "end_world_contact_forces": [
+      {
+        "robot_geom": "col_cad_rl_calf_graphite",
+        "world_geom": "northeast_building",
+        "summed_normal_n": 46.94
+      },
+      {
+        "robot_geom": "col_cad_fr_calf_graphite",
+        "world_geom": "northeast_building",
+        "summed_normal_n": 41.75
+      },
+      {
+        "robot_geom": "FR",
+        "world_geom": "northeast_building",
+        "summed_normal_n": 29.42
+      },
+      {
+        "robot_geom": "col_cad_fl_calf_graphite",
+        "world_geom": "northeast_building",
+        "summed_normal_n": 8.6
+      },
+      {
+        "robot_geom": "RL",
+        "world_geom": "northeast_building",
+        "summed_normal_n": 7.83
+      },
+      {
+        "robot_geom": "RR",
+        "world_geom": "northeast_building",
+        "summed_normal_n": 7.73
+      },
+      {
+        "robot_geom": "FL",
+        "world_geom": "northeast_building",
+        "summed_normal_n": 6.95
+      }
+    ],
+    "foot_contact_geoms": [
+      "background_ground",
+      "northeast_building",
+      "stairs_f1_step01",
+      "stairs_f1_step02",
+      "stairs_f1_step03",
+      "stairs_f1_step04",
+      "stairs_f1_step05",
+      "stairs_f1_step06",
+      "stairs_f1_step07",
+      "stairs_f1_step08",
+      "stairs_f1_step09",
+      "stairs_f1_step10",
+      "stairs_f1_step11",
+      "stairs_f1_step12",
+      "stairs_f1_step13",
+      "stairs_f1_step14",
+      "stairs_f1_step15",
+      "stairs_f1_step16",
+      "stairs_f1_step17",
+      "stairs_f1_step18",
+      "stairs_f1_step19",
+      "stairs_f1_step20",
+      "stairs_f1_step21",
+      "stairs_f1_step22",
+      "stairs_f1_step23",
+      "stairs_f1_step24",
+      "stairs_f1_step25",
+      "stairs_f2_step01",
+      "stairs_f2_step02",
+      "stairs_f2_step03",
+      "stairs_f2_step04",
+      "stairs_f2_step05",
+      "stairs_f2_step06",
+      "stairs_f2_step07",
+      "stairs_f2_step08",
+      "stairs_f2_step09",
+      "stairs_f2_step10",
+      "stairs_f2_step11",
+      "stairs_f2_step12",
+      "stairs_f2_step13",
+      "stairs_f2_step14",
+      "stairs_f2_step15",
+      "stairs_f2_step16",
+      "stairs_f2_step17",
+      "stairs_f2_step18",
+      "stairs_f2_step19",
+      "stairs_f2_step20",
+      "stairs_f2_step21",
+      "stairs_f2_step22",
+      "stairs_f2_step23",
+      "stairs_f2_step24",
+      "stairs_f2_step25",
+      "stairs_f3_step01",
+      "stairs_f3_step02",
+      "stairs_f3_step03",
+      "stairs_f3_step04",
+      "stairs_f3_step05",
+      "stairs_f3_step06",
+      "stairs_f3_step07",
+      "stairs_f3_step08",
+      "stairs_f3_step09",
+      "stairs_f3_step10",
+      "stairs_f3_step11",
+      "stairs_f3_step12",
+      "stairs_f3_step13",
+      "stairs_f3_step14",
+      "stairs_f3_step15",
+      "stairs_f3_step16",
+      "stairs_f3_step17",
+      "stairs_f3_step18",
+      "stairs_f3_step19",
+      "stairs_f3_step20",
+      "stairs_f3_step21",
+      "stairs_f3_step22",
+      "stairs_f3_step23",
+      "stairs_f3_step24",
+      "stairs_f3_step25",
+      "stairs_turn1",
+      "stairs_turn2",
+      "stairs_upper_deck",
+      "yard_floor"
+    ],
+    "nonfoot_world_contact_sim_s": 132.095,
+    "most_frequent_nonfoot_world_contacts": [
+      {
+        "robot_geom": "col_cad_rl_calf_graphite",
+        "world_geom": "yard_floor",
+        "contact_sim_s": 37.66,
+        "first_sim_s": 0.14,
+        "last_sim_s": 79.28
+      },
+      {
+        "robot_geom": "col_cad_fr_calf_graphite",
+        "world_geom": "yard_floor",
+        "contact_sim_s": 36.52,
+        "first_sim_s": 0.12,
+        "last_sim_s": 78.79
+      },
+      {
+        "robot_geom": "col_cad_fl_calf_graphite",
+        "world_geom": "yard_floor",
+        "contact_sim_s": 36.285,
+        "first_sim_s": 0.12,
+        "last_sim_s": 79.01
+      },
+      {
+        "robot_geom": "col_cad_rr_calf_graphite",
+        "world_geom": "yard_floor",
+        "contact_sim_s": 35.27,
+        "first_sim_s": 0.135,
+        "last_sim_s": 79.03
+      },
+      {
+        "robot_geom": "col_cad_rr_calf_shell",
+        "world_geom": "yard_floor",
+        "contact_sim_s": 6.8,
+        "first_sim_s": 1.39,
+        "last_sim_s": 78.86
+      }
+    ]
+  },
+  {
+    "world": "two_floor_stairs",
+    "robot_model": "assembly",
+    "controller": "terrain",
+    "collision_profile": "full",
+    "max_forward_reference_mps": 0.83,
+    "required_end_support": "stairs_upper_deck",
+    "feet_on_end_support": [
+      "FL",
+      "FR",
+      "RL"
+    ],
+    "stable_end_support_s": 1.0,
+    "result": "reached",
+    "elapsed_sim_s": 34.635,
+    "target_index": 5,
+    "start_waypoints_xyz_m": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -2.0833,
+        0.0359,
+        0.0
+      ],
+      [
+        -2.0447,
+        -0.9634,
+        0.0
+      ],
+      [
+        -1.8757,
+        -5.331,
+        1.2726
+      ],
+      [
+        2.8211,
+        -5.1492,
+        2.7328
+      ],
+      [
+        2.6426,
+        -0.536,
+        3.9837
+      ]
+    ],
+    "arrival_times_sim_s": [
+      7.08,
+      9.98,
+      16.41,
+      24.34,
+      32.12
+    ],
+    "end_xyz_m": [
+      2.644,
+      -0.6238,
+      4.3239
+    ],
+    "end_support_z_m": 3.9837,
+    "end_target_xy_error_m": 0.0878,
+    "end_linear_speed_mps": 0.0037,
+    "traveled_xy_m": 17.138,
+    "max_support_z_m": 3.9837,
+    "min_base_clearance_m": 0.2469,
+    "max_tilt_deg": 35.23,
+    "peak_contacts": 18,
+    "peak_robot_self_contacts": 0,
+    "end_feet_in_contact": [
+      "FL",
+      "FR",
+      "RL"
+    ],
+    "end_world_contact_forces": [
+      {
+        "robot_geom": "col_cad_fr_calf_graphite",
+        "world_geom": "stairs_upper_deck",
+        "summed_normal_n": 35.95
+      },
+      {
+        "robot_geom": "FR",
+        "world_geom": "stairs_upper_deck",
+        "summed_normal_n": 32.07
+      },
+      {
+        "robot_geom": "RL",
+        "world_geom": "stairs_upper_deck",
+        "summed_normal_n": 31.81
+      },
+      {
+        "robot_geom": "col_cad_fl_calf_graphite",
+        "world_geom": "stairs_upper_deck",
+        "summed_normal_n": 20.78
+      },
+      {
+        "robot_geom": "col_cad_rr_calf_graphite",
+        "world_geom": "stairs_upper_deck",
+        "summed_normal_n": 13.46
+      },
+      {
+        "robot_geom": "FL",
+        "world_geom": "stairs_upper_deck",
+        "summed_normal_n": 10.81
+      },
+      {
+        "robot_geom": "col_cad_rl_calf_graphite",
+        "world_geom": "stairs_upper_deck",
+        "summed_normal_n": 4.3
+      }
+    ],
+    "foot_contact_geoms": [
+      "ground",
+      "stairs_f1_step01",
+      "stairs_f1_step02",
+      "stairs_f1_step03",
+      "stairs_f1_step04",
+      "stairs_f1_step05",
+      "stairs_f1_step06",
+      "stairs_f1_step07",
+      "stairs_f1_step08",
+      "stairs_f2_step01",
+      "stairs_f2_step02",
+      "stairs_f2_step03",
+      "stairs_f2_step04",
+      "stairs_f2_step05",
+      "stairs_f2_step06",
+      "stairs_f2_step07",
+      "stairs_f2_step08",
+      "stairs_f2_step09",
+      "stairs_f3_step01",
+      "stairs_f3_step02",
+      "stairs_f3_step03",
+      "stairs_f3_step04",
+      "stairs_f3_step05",
+      "stairs_f3_step06",
+      "stairs_f3_step07",
+      "stairs_f3_step08",
+      "stairs_turn1",
+      "stairs_turn2",
+      "stairs_upper_deck"
+    ],
+    "nonfoot_world_contact_sim_s": 33.835,
+    "most_frequent_nonfoot_world_contacts": [
+      {
+        "robot_geom": "col_cad_fl_calf_graphite",
+        "world_geom": "ground",
+        "contact_sim_s": 7.16,
+        "first_sim_s": 0.12,
+        "last_sim_s": 10.71
+      },
+      {
+        "robot_geom": "col_cad_rr_calf_graphite",
+        "world_geom": "ground",
+        "contact_sim_s": 6.765,
+        "first_sim_s": 0.135,
+        "last_sim_s": 11.205
+      },
+      {
+        "robot_geom": "col_cad_fr_calf_graphite",
+        "world_geom": "ground",
+        "contact_sim_s": 6.45,
+        "first_sim_s": 0.12,
+        "last_sim_s": 10.94
+      },
+      {
+        "robot_geom": "col_cad_rl_calf_graphite",
+        "world_geom": "ground",
+        "contact_sim_s": 5.65,
+        "first_sim_s": 0.14,
+        "last_sim_s": 10.96
+      },
+      {
+        "robot_geom": "col_cad_fr_calf_graphite",
+        "world_geom": "stairs_upper_deck",
+        "contact_sim_s": 3.3,
+        "first_sim_s": 30.825,
+        "last_sim_s": 34.635
+      }
+    ]
+  }
+]
