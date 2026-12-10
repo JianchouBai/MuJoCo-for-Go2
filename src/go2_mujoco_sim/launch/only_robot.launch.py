@@ -14,15 +14,38 @@ from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 
+class SpawnDefault(Substitution):
+    """Use the Gazebo factory pose for existing worlds and the MJCF home for the stair worlds."""
+
+    def __init__(self, factory_value):
+        self.factory_value = factory_value
+
+    def describe(self):
+        return f'{self.factory_value} (empty for stair worlds)'
+
+    def perform(self, context):
+        world = LaunchConfiguration('world').perform(context)
+        stair_worlds = ('two_floor_stairs', 'factory_with_stairs')
+        if world in stair_worlds:
+            return ''
+        scene = Path(world).expanduser()
+        if scene.is_absolute():
+            installed = Path(FindPackageShare('go2_mujoco_description').perform(context)) / 'worlds'
+            if any(scene.resolve() == (installed / f'{name}.xml').resolve() for name in stair_worlds):
+                return ''
+        return self.factory_value
+
+
 # Empty launch arguments leave corresponding values in params_file in effect.
 OPTIONAL_PARAMS = {
-    # Factory world spawn recorded in publish_initial_pose_sim.py (metres and radians).
-    'spawn_x': (float, '60.0', 'Base X at startup and reset, in world metres'),
-    'spawn_y': (float, '-20.0', 'Base Y at startup and reset, in world metres'),
-    'spawn_z': (float, '0.32', 'Base Z at startup and reset, in world metres'),
-    'spawn_yaw': (float, '3.141592653589793', 'Base heading at startup and reset, in radians about world +Z'),
+    'spawn_x': (float, SpawnDefault('60.0'), 'Base X at startup and reset, in world metres'),
+    'spawn_y': (float, SpawnDefault('-20.0'), 'Base Y at startup and reset, in world metres'),
+    'spawn_z': (float, SpawnDefault('0.32'), 'Base Z at startup and reset, in world metres'),
+    'spawn_yaw': (float, SpawnDefault('3.141592653589793'), 'Base heading at startup and reset, in radians about world +Z'),
     'robot_model': (str, '', 'Select the CAD assembly with MID-360 (default) or the stock Go2'),
-    'gui_fps': (int, '', 'Maximum MuJoCo window refresh rate in frames per wall second'),
+    'collision_profile': (str, '', 'Go2 contact geometry: full CAD bounds (default) or sparse stock contacts'),
+    'gui_fps': (int, '', 'Maximum MuJoCo window refresh rate in frames per wall second (default 30)'),
+    'gui_shadows': (bool, '', 'Show shadows at window startup (default false)'),
     'lidar_backend': (str, '', 'MID360 raycasting backend: gpu (default), gpu_optimized or cpu'),
     'lidar_batch_ms': (int, '', 'GPU optimized timed scan batch window in simulation milliseconds'),
     'sensor_mode': (str, '', 'timed (default) or snapshot'),
@@ -68,7 +91,7 @@ def generate_launch_description():
     share = FindPackageShare('go2_mujoco_sim')
     config = PathJoinSubstitution([share, 'config', 'simulation.yaml'])
     defaults = [
-        ('world', 'flat', 'Installed flat/building/factory scene or absolute path to a Go2 MJCF scene'),
+        ('world', 'factory', 'Installed flat/building/factory/two_floor_stairs/factory_with_stairs scene or absolute path to a Go2 MJCF scene'),
         ('lidar', 'mid360', 'Simulated LiDAR model'),
         ('controller', 'default', 'default flat policy or terrain Go2 RL Lab policy'),
         ('use_sim_time', 'true', 'Use the published simulation clock in ROS and RViz'),

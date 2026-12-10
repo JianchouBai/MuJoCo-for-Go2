@@ -127,29 +127,6 @@ def test_asset_copy_rejects_symlink_subdir_before_writing(tmp_path):
     assert list(outside.iterdir()) == []
 
 
-@pytest.mark.parametrize("link", [".venv", ".venv/lib", ".assets", ".assets/models"])
-def test_deploy_rejects_symlink_before_writing(tmp_path, link):
-    checkout = tmp_path / "checkout"
-    shutil.copytree(SCRIPT.parent, checkout / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(SCRIPT.parent.parent / "third_party", checkout / "third_party")
-    outside = tmp_path / "outside"
-    outside.mkdir()
-    entry = checkout / link
-    entry.parent.mkdir(parents=True, exist_ok=True)
-    entry.symlink_to(outside, target_is_directory=True)
-
-    result = subprocess.run(
-        ["bash", str(checkout / "scripts/deploy_arm64.sh"), "--wheelhouse", str(tmp_path / "empty")],
-        text=True,
-        capture_output=True,
-    )
-
-    assert result.returncode != 0
-    assert "symlink" in result.stderr
-    assert list(outside.iterdir()) == []
-    assert not (checkout / ".venv/pyvenv.cfg").exists()
-
-
 def test_sourcing_second_worktree_selects_its_assets(tmp_path):
     first, second = tmp_path / "first", tmp_path / "second"
     for worktree in (first, second):

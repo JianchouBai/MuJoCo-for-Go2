@@ -1,10 +1,10 @@
 # Phase 0 可行性与上游实测
 
-2026-11-27，Jetson AGX Orin Developer Kit，初始分区可用 16,516,493,312 B，物理内存 29 GiB、可用 23 GiB，在线 CPU 0–7。Ubuntu 22.04.5 LTS、aarch64、glibc 2.35、Python 3.10.12、nvidia-l4t-core 36.3.0-20240719161631。该 BSP 对应 JetPack 6.0，机器没有 nvidia-jetpack 元包。Humble rclpy、sensor_msgs 类型支持、colcon、RViz 11.2.20、tegrastats 已安装。干净系统 site 的 NumPy 为 1.21.5，用户 site 为 1.26.4；两种条件均实测导入 rclpy 和 PointCloud2。系统缺 ensurepip，可通过 venv --without-pip 加外部 pip 的目标解释器模式安装。 [NVIDIA 版本说明](https://developer.nvidia.com/embedded/jetpack-sdk-60)
+2026-11-27，Jetson AGX Orin Developer Kit，初始分区可用 16,516,493,312 B，物理内存 29 GiB、可用 23 GiB，在线 CPU 0–7。Ubuntu 22.04.5 LTS、aarch64、glibc 2.35、Python 3.10.12、nvidia-l4t-core 36.3.0-20240719161631。该 BSP 对应 JetPack 6.0，机器没有 nvidia-jetpack 元包。Humble rclpy、sensor_msgs 类型支持、colcon、RViz 11.2.20、tegrastats 已安装。干净系统 site 的 NumPy 为 1.21.5，用户 site 为 1.26.4；两种条件均实测导入 rclpy 和 PointCloud2。当时的系统 Python 缺少 ensurepip。 [NVIDIA 版本说明](https://developer.nvidia.com/embedded/jetpack-sdk-60)
 
 ## 二进制、资产与真实运行
 
-MuJoCo 3.9.0 和 ORT 1.19.2 有 CPython 3.10 的 manylinux aarch64 轮子，实际下载约 6.8 MB 和 11.5 MB。MuJoCo-LiDAR v0.3.5 固定于 e6b879df4b96daaed30ef10fe02650d29048fa9b。CPU 代码需要支持 normal 参数的 mj_multiRay，原元数据 mujoco>=3.2 不能确保兼容。Go2 ONNX 文件大小 772,647 字节，SHA-256 为 8f080e154475621caa89c4959c22f3f6521baca0121620666dc6894c3f122510。源码 MIT；16 个网格与 Menagerie 的 Unitree BSD-3-Clause 版逐个匹配。上游 Git 可获取权重，原训练作者和独立的再分发许可尚未查到，部署按哈希从来源取文件。 [源码与锁](https://github.com/discoverse-dev/MuJoCo-LiDAR/tree/e6b879df4b96daaed30ef10fe02650d29048fa9b) · [模型许可](https://github.com/google-deepmind/mujoco_menagerie/blob/ca7031c3b93adb5543c2dad8746286c6f2ff5ddd/unitree_go2/LICENSE)
+本次测试中，MuJoCo 3.9.0 和 ORT 1.19.2 的 CPython 3.10 aarch64 wheel 下载量分别约为 6.8 MB 和 11.5 MB。MuJoCo-LiDAR v0.3.5 固定于 e6b879df4b96daaed30ef10fe02650d29048fa9b。CPU 代码需要支持 normal 参数的 mj_multiRay，原元数据 mujoco>=3.2 不能确保兼容。Go2 ONNX 文件大小 772,647 字节，SHA-256 为 8f080e154475621caa89c4959c22f3f6521baca0121620666dc6894c3f122510。源码 MIT；16 个网格与 Menagerie 的 Unitree BSD-3-Clause 版逐个匹配。上游 Git 可获取权重，原训练作者和独立的再分发许可尚未查到，部署按哈希从来源取文件。 [源码与锁](https://github.com/discoverse-dev/MuJoCo-LiDAR/tree/e6b879df4b96daaed30ef10fe02650d29048fa9b) · [模型许可](https://github.com/google-deepmind/mujoco_menagerie/blob/ca7031c3b93adb5543c2dad8746286c6f2ff5ddd/unitree_go2/LICENSE)
 
 | 试验 | 本机结果 |
 |---|---|

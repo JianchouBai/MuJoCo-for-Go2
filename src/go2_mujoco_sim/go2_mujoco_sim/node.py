@@ -1,6 +1,7 @@
 """Run the Go2 physics loop and publish its ROS 2 interfaces."""
 
 from array import array
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
@@ -25,7 +26,7 @@ from std_srvs.srv import Trigger
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
 from .commands import CommandControl
-from .ros_interface import NANOSECONDS_PER_SECOND, SimulationTimeline, pack_xyz
+from .ros_interface import NANOSECONDS_PER_SECOND, SimulationTimeline, pack_xyz, wall_time_ns
 from .state_messages import (
     ImuMeasurementModel, LIDAR_FRAME, joint_state_message, mount_transforms,
     odometry_message, time_message, truth_transform,
@@ -34,17 +35,20 @@ from .state_messages import (
 
 STATE_PERIOD_NS = NANOSECONDS_PER_SECOND // 50
 COMMAND_DEPTH = 10
+MAX_STEPS_PER_CALLBACK = 4
+DISCARD_LAG_NS = NANOSECONDS_PER_SECOND // 4
 ENVIRONMENT_GROUP = np.array([0, 1, 0, 0, 0, 0], dtype=np.uint8)
 DOWN = np.array([0.0, 0.0, -1.0])
 
 
 def world_path(name, installed_worlds):
     requested = Path(name).expanduser()
-    if name in ('flat', 'building', 'factory'):
+    if name in ('flat', 'building', 'factory', 'two_floor_stairs', 'factory_with_stairs'):
         return installed_worlds / f'{name}.xml'
     if requested.is_absolute() and requested.suffix == '.xml' and requested.is_file():
         return requested.resolve()
-    raise ValueError(f'Unknown world {name!r}. Choose flat, building, factory or an absolute MJCF .xml path.')
+    raise ValueError(f'Unknown world {name!r}. Choose flat, building, factory, two_floor_stairs, factory_with_stairs '
+                     'or an absolute MJCF .xml path.')
 
 
 def terrain_clearance(model, data, origin):
@@ -71,12 +75,14 @@ class SimulationNode(Node):
             'spawn_z': Parameter.Type.DOUBLE,
             'spawn_yaw': Parameter.Type.DOUBLE,
             'robot_model': 'assembly',
+            'collision_profile': 'full',
             'lidar': 'mid360',
             'lidar_backend': 'gpu',
             'lidar_batch_ms': 40,
             'controller': 'default',
             'gui': False,
-            'gui_fps': 15,
+            'gui_fps': 30,
+            'gui_shadows': False,
             'demo_forward': False,
             'max_vx': 1.0,
             'max_vy': 0.6,
@@ -108,6 +114,8 @@ class SimulationNode(Node):
             ).value
             for name, default in defaults.items()
         }
+        if config['gui_fps'] <= 0:
+            raise ValueError('gui_fps must be a positive integer')
         if config['lidar'] != 'mid360':
             raise ValueError(f"Unsupported LiDAR {config['lidar']!r}; choose mid360")
         if config['robot_model'] not in ('assembly', 'stock'):
@@ -116,6 +124,7 @@ class SimulationNode(Node):
             raise ValueError('Set GO2_MUJOCO_ASSETS or pass the assets launch argument')
 
         from .core import Simulation
+        from .physical_obstacles import DEFAULT_OBSTACLE_CAPACITY
 
         self._sensor_mode = config['sensor_mode']
         if self._sensor_mode not in ('timed', 'snapshot'):
@@ -136,6 +145,7 @@ class SimulationNode(Node):
             spawn_x=config['spawn_x'], spawn_y=config['spawn_y'],
             spawn_z=config['spawn_z'], spawn_yaw=config['spawn_yaw'],
             payload_dir=description / 'payload' if config['robot_model'] == 'assembly' else None,
+            collision_profile=config['collision_profile'],
             point_rate=config['point_rate'],
             scan_hz=config['scan_hz'],
             min_range=config['min_range'],
@@ -143,6 +153,7 @@ class SimulationNode(Node):
             range_noise_std=config['range_noise_std'], sensor_seed=lidar_seed,
             imu_offset=config['imu_offset'], imu_rpy=config['imu_rpy'], controller=config['controller'],
             lidar_backend=config['lidar_backend'], lidar_batch_ms=config['lidar_batch_ms'],
+            obstacle_capacity=DEFAULT_OBSTACLE_CAPACITY if config['gui'] else 0,
         )
         self._timeline = SimulationTimeline(config['scan_hz'], self._simulation.step_ns)
         model = self._simulation.model
@@ -156,6 +167,9 @@ class SimulationNode(Node):
             QoSProfile(depth=COMMAND_DEPTH, reliability=ReliabilityPolicy.RELIABLE),
         )
         self._viewer = None
+        # The window publishes complete immutable layouts. The physics thread needs only
+        # the most recent one, even if many mouse movements arrive between two steps.
+        self._obstacle_edits = deque(maxlen=1)
 
         self._clock_publisher = self.create_publisher(
             ClockMsg, '/clock', QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
@@ -179,18 +193,21 @@ class SimulationNode(Node):
         self.create_service(Trigger, '~/resume', self._resume)
         self.create_service(Trigger, '~/reset', self._reset)
         self._publish_clock(0)
-        self.create_timer(self._timeline.step_ns / NANOSECONDS_PER_SECOND, self._tick,
-                          clock=Clock(clock_type=ClockType.STEADY_TIME))
-
         if config['gui']:
             from .render_window import SimulationWindow
 
-            self._viewer = SimulationWindow(model, self._simulation.data, config['gui_fps'])
+            self._viewer = SimulationWindow(model, self._simulation.data, config['gui_fps'],
+                                            shadows=config['gui_shadows'],
+                                            physical_obstacles=self._simulation.physical_obstacles,
+                                            on_obstacles_changed=self._obstacle_edits.append)
+        self._next_step_ns = wall_time_ns() + self._timeline.step_ns
+        self.create_timer(self._timeline.step_ns / NANOSECONDS_PER_SECOND, self._tick,
+                          clock=Clock(clock_type=ClockType.STEADY_TIME))
         backend = config['lidar_backend']
         device = self._simulation.lidar.device_name
         self.get_logger().info(
             f"Go2 simulation ready on world {config['world']} | model {config['robot_model']} | "
-            f"MID360 {backend} ({device}) | MuJoCo physics CPU"
+            f"contacts {config['collision_profile']} | MID360 {backend} ({device}) | MuJoCo physics CPU"
         )
 
     def run(self, executor):
@@ -273,20 +290,38 @@ class SimulationNode(Node):
                 self._truth_broadcaster.sendTransform(truth_transform(odom))
 
     def _tick(self):
+        if self._obstacle_edits:
+            self._simulation.set_obstacles(self._obstacle_edits.popleft())
+        if self._timeline.paused:
+            return
+        # Humble timers coalesce missed wakeups. Count complete fixed steps
+        # against absolute elapsed time without advancing past this callback.
+        start = wall_time_ns()
+        step_ns = self._timeline.step_ns
+        if start - self._next_step_ns >= DISCARD_LAG_NS:
+            self._next_step_ns = start
+        due = min(MAX_STEPS_PER_CALLBACK, 1 + (start - self._next_step_ns) // step_ns)
+        for _ in range(due):
+            self._advance_physics()
+            self._next_step_ns += step_ns
+            # A slow scan or publish yields to queued services and commands.
+            if wall_time_ns() - start >= step_ns:
+                break
+
+    def _advance_physics(self):
         tick = self._timeline.advance()
-        if tick is not None:
-            was_fallen = self._commands.fallen
-            base_pose = self._simulation.data.qpos[:7]
-            clearance = terrain_clearance(self._simulation.model, self._simulation.data, base_pose[:3])
-            command = self._commands.select(tick.stamp_ns - self._timeline.step_ns, clearance, base_pose[3:])
-            if self._commands.fallen and not was_fallen:
-                self.get_logger().error('Go2 fall detected. Command held at zero until reset.')
-            self._simulation.step(command)
-            if tick.publish_clock:
-                self._publish_clock(tick.stamp_ns)
-            self._publish_sensors(tick)
-            if self._viewer is not None:
-                self._viewer.snapshots.publish(self._simulation.data)
+        was_fallen = self._commands.fallen
+        base_pose = self._simulation.data.qpos[:7]
+        clearance = terrain_clearance(self._simulation.model, self._simulation.data, base_pose[:3])
+        command = self._commands.select(tick.stamp_ns - self._timeline.step_ns, clearance, base_pose[3:])
+        if self._commands.fallen and not was_fallen:
+            self.get_logger().error('Go2 fall detected. Command held at zero until reset.')
+        self._simulation.step(command)
+        if tick.publish_clock:
+            self._publish_clock(tick.stamp_ns)
+        self._publish_sensors(tick)
+        if self._viewer is not None:
+            self._viewer.snapshots.publish(self._simulation.data)
 
     def _pause(self, _request, response):
         self._commands.clear()
@@ -299,6 +334,7 @@ class SimulationNode(Node):
         if self._timeline.paused:
             self._commands.clear()
             self._drain_command_queue()
+            self._next_step_ns = wall_time_ns() + self._timeline.step_ns
         self._timeline.paused = False
         response.success = True
         response.message = 'Simulation resumed'
@@ -313,6 +349,7 @@ class SimulationNode(Node):
         self._commands.reset()
         self._drain_command_queue()
         self._publish_clock(0)
+        self._next_step_ns = wall_time_ns() + self._timeline.step_ns
         response.success = True
         response.message = 'Simulation reset'
         return response

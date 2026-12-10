@@ -9,6 +9,8 @@ from .controller import Go2Controller
 from .extensions import SiteSensors
 from .lidar import Mid360, TimedScan
 from .payload import add_payload, rpy_quat, vector3
+from .physical_obstacles import PhysicalObstacles, add_obstacle_bodies
+from .robot_collision import configure_robot_collisions
 from .ros_interface import STEP_NS
 
 
@@ -36,7 +38,7 @@ class Simulation:
                  point_rate=200000, scan_hz=10, min_range=0.1, max_range=70.0,
                  imu_offset=(.011, .02329, -.04412), imu_rpy=(0, 0, 0),
                  range_noise_std=0., sensor_seed=0, controller="default", lidar_backend="cpu",
-                 lidar_batch_ms=40, payload_dir=None,
+                 lidar_batch_ms=40, payload_dir=None, obstacle_capacity=0, collision_profile="full",
                  spawn_x=None, spawn_y=None, spawn_z=None, spawn_yaw=None):
         assets = Path(assets).resolve()
         xml = ET.parse(world)
@@ -68,9 +70,10 @@ class Simulation:
         mujoco.mju_quat2Mat(rotation, quat)
         if payload_dir is None:
             # Locate the stock proxy housing below the aperture in the mounted sensor frame.
-            mount_body.add_geom(name="lidar_housing", type=mujoco.mjtGeom.mjGEOM_CYLINDER,
-                                pos=position - 0.04 * rotation.reshape(3, 3)[:, 2], quat=quat,
-                                size=[0.032, 0.026, 0], group=0, contype=0, conaffinity=0,
+            housing = dict(type=mujoco.mjtGeom.mjGEOM_CYLINDER,
+                           pos=position - 0.04 * rotation.reshape(3, 3)[:, 2], quat=quat,
+                           size=[0.032, 0.026, 0])
+            mount_body.add_geom(name="lidar_housing", **housing, group=0, contype=0, conaffinity=0,
                                 mass=0, rgba=[0.22, 0.27, 0.32, 1])
         offset = np.asarray(imu_offset, dtype=float)
         imu_angles = np.asarray(imu_rpy, dtype=float)
@@ -85,7 +88,14 @@ class Simulation:
         for name, kind in (("mid360_gyro", mujoco.mjtSensor.mjSENS_GYRO),
                            ("mid360_accel", mujoco.mjtSensor.mjSENS_ACCELEROMETER)):
             spec.add_sensor(name=name, type=kind, objtype=mujoco.mjtObj.mjOBJ_SITE, objname="mid360_imu")
+        if obstacle_capacity:
+            add_obstacle_bodies(spec, obstacle_capacity)
+        configure_robot_collisions(spec, collision_profile)
+        if payload_dir is None and collision_profile == "full":
+            mount_body.add_geom(name="col_lidar_housing", **housing, group=3, contype=2,
+                                conaffinity=1, mass=0)
         self.model = spec.compile()
+        self._obstacles = ()
         self._apply_torque = None
         if controller == "default":
             if self.model.opt.timestep != 0.004:
@@ -106,6 +116,8 @@ class Simulation:
         else:
             raise ValueError(f"Unknown Go2 controller {controller!r}; choose default or terrain")
         _set_spawn_pose(self.model, spawn_x, spawn_y, spawn_z, spawn_yaw)
+        self.physical_obstacles = (PhysicalObstacles(self.model, obstacle_capacity, max_range=max_range)
+                                   if obstacle_capacity else None)
         self.decimation = 20_000_000 // self.step_ns
         self.data = mujoco.MjData(self.model)
         self.extensions = SiteSensors(self.model, self.step_ns)
@@ -114,8 +126,21 @@ class Simulation:
                             step_ns=self.step_ns, backend=lidar_backend, lidar_batch_ms=lidar_batch_ms)
         self.reset()
 
+    def set_obstacles(self, obstacles):
+        """Apply a complete editor layout on the physics thread, between steps."""
+        layout = tuple(obstacles)
+        if self.physical_obstacles is None:
+            if layout:
+                raise ValueError("Set obstacle_capacity when creating a simulation with editable obstacles")
+            return
+        self.physical_obstacles.apply(self.data, layout)
+        self._obstacles = layout
+        mujoco.mj_forward(self.model, self.data)
+
     def reset(self):
         mujoco.mj_resetDataKeyframe(self.model, self.data, self.model.key("home").id)
+        if self.physical_obstacles is not None:
+            self.physical_obstacles.apply(self.data, self._obstacles)
         self.controller.reset()
         self.lidar.reset()
         self.steps = 0

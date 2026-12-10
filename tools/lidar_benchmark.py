@@ -385,7 +385,7 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--world', action='append', help='flat, building, factory, or absolute MJCF path')
+    parser.add_argument('--world', action='append', help='flat, building, factory, two_floor_stairs, factory_with_stairs, or absolute MJCF path')
     parser.add_argument('--case', dest='cases', choices=list(CONFIG), action='append',
                         help='A CPU timed, B GPU timed, C CPU snapshot, D GPU snapshot, E optimized GPU timed')
     parser.add_argument('--seconds', type=float, default=20.)

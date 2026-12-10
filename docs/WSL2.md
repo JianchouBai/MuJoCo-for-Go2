@@ -1,6 +1,6 @@
 # 在 WSL2 和 RTX 5060 Ti 上运行工厂仿真
 
-目标环境为 Windows、WSL2 Ubuntu 22.04 x86_64、Python 3.10 和 ROS 2 Humble。桌面依赖与 Jetson 侧使用相同版本。下列性能基线来自 Jetson AGX Orin，RTX 5060 Ti 的实际帧率需要在目标电脑测量。
+目标环境为 Windows、WSL2 Ubuntu 22.04 x86_64、Python 3.10 和 ROS 2 Humble。本机使用 RTX 5060 Ti，仓库记录了工厂场景在无窗口和开启 WSLg 窗口时的测量结果。[桌面性能报告](reports/lidar-batching/README.md#gui-渲染解耦)
 
 ## 准备 WSL2
 
@@ -16,12 +16,25 @@ wsl -d Ubuntu-22.04
 
 ## 首次安装
 
+以下命令使用 GasTrace 子模块 `~/WorkSpace/ws_GasTrace/simulators/ws_mujoco`。先安装系统工具。
+
 ```bash
 sudo apt update
-sudo apt install git python3-venv python3-psutil ros-dev-tools mesa-utils
-cd ~
-git clone https://github.com/JianchouBai/MuJoCo-for-Go2.git
-cd ~/MuJoCo-for-Go2
+sudo apt install git python3-venv python3-psutil python3-matplotlib ros-dev-tools mesa-utils
+```
+
+首次检出 GasTrace 时运行以下命令。已有 GasTrace 检出且需要初始化仿真子模块时，只需运行最后一行。
+
+```bash
+mkdir -p ~/WorkSpace
+git clone https://github.com/JianchouBai/GasTrace-for-Go2.git ~/WorkSpace/ws_GasTrace
+git -C ~/WorkSpace/ws_GasTrace submodule update --init -- simulators/ws_mujoco
+```
+
+在仿真子模块中构建 ROS 包和本地 Python 环境。
+
+```bash
+cd ~/WorkSpace/ws_GasTrace/simulators/ws_mujoco
 source /opt/ros/humble/setup.bash
 # 首次使用 rosdep 且尚未初始化时，先执行 sudo rosdep init
 rosdep update
@@ -34,14 +47,14 @@ python3 scripts/prepare_assets.py
 colcon build --base-paths src --packages-up-to go2_mujoco_sim --symlink-install
 ```
 
-工厂 STL 已随仓库提供。`prepare_assets.py` 会下载固定版本的 Go2 模型、策略、扫描表和雷达模块，并校验 SHA-256。
+工厂 STL 已随仓库提供。`prepare_assets.py` 会下载固定版本的 Go2 模型、策略、扫描表和雷达模块，并校验 SHA-256。若已备好对应提交的上游 Git 检出，可用 `python3 scripts/prepare_assets.py --source /path/to/MuJoCo-LiDAR` 导入资产。已有与锁文件匹配的 wheel 目录时，可给上面两条 pip 命令均加上 `--no-index --find-links /path/to/wheels`。[第三方资产和许可](../third_party/NOTICE.md)
 
-## 先无窗口，再开启 WSLg 窗口
+## 工厂性能复测
 
 在两个 WSL 终端中都加载同一个工作区和 ROS 域。
 
 ```bash
-cd ~/MuJoCo-for-Go2
+cd ~/WorkSpace/ws_GasTrace/simulators/ws_mujoco
 source scripts/env.sh
 source install/setup.bash
 export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=86
@@ -70,4 +83,4 @@ glxinfo -B
 ros2 launch go2_mujoco_sim only_robot.launch.py world:=factory gui:=true rviz:=false
 ```
 
-在终端 B 按同样方法预热，用新的 `mktemp -d /tmp/go2-window-XXXXXX` 结果目录重复测量。两轮均保持站立、20 万束/仿真秒、10 Hz、RViz 关闭。比较报告中的 `rtf`（1.0 代表实时）及 `topics["/livox/points"]["wall_hz"]`（现实每秒收到的帧数）。Jetson 工厂无窗口基线为 7.30–7.69 Hz，开启原生 GPU 窗口为 4.35–4.37 Hz。WSL 上缺少 Jetson 的 tegrastats 时，报告的 GPU 占用字段为空，仍可比较上述两项。若要单独检查工厂几何开销，再在无窗口配置中只把 `world:=factory` 改为 `world:=flat`。[Jetson 测量记录](HANDOFF.md#jetson-上的-gpu-雷达和-cpu-物理)
+在终端 B 用同样的方法预热，换一个新的 `mktemp -d /tmp/go2-window-XXXXXX` 目录测量窗口模式。比较两份报告中的 `rtf`（1.0 代表实时）和 `topics["/livox/points"]["wall_hz"]`（每墙钟秒收到的帧数）。RTX 5060 Ti 上按窗口刷新率划分的测量结果见[桌面性能报告](reports/lidar-batching/README.md#gui-渲染解耦)。

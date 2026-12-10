@@ -1,0 +1,195 @@
+[
+  {
+    "world": "two_floor_stairs",
+    "robot_model": "assembly",
+    "controller": "terrain",
+    "max_forward_reference_mps": 0.83,
+    "result": "reached",
+    "elapsed_sim_s": 33.25,
+    "target_index": 5,
+    "start_waypoints_xyz_m": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -2.0833,
+        0.0359,
+        0.0
+      ],
+      [
+        -2.0447,
+        -0.9634,
+        0.0
+      ],
+      [
+        -1.8757,
+        -5.331,
+        1.2726
+      ],
+      [
+        2.8211,
+        -5.1492,
+        2.7328
+      ],
+      [
+        2.6426,
+        -0.536,
+        3.9837
+      ]
+    ],
+    "arrival_times_sim_s": [
+      6.94,
+      9.84,
+      16.3,
+      24.36,
+      32.25
+    ],
+    "end_xyz_m": [
+      2.6487,
+      -0.6315,
+      4.3264
+    ],
+    "end_support_z_m": 3.9837,
+    "max_support_z_m": 3.9837,
+    "min_base_clearance_m": 0.2547,
+    "max_tilt_deg": 30.61,
+    "peak_contacts": 4,
+    "peak_robot_self_contacts": 0,
+    "end_feet_in_contact": [
+      "FL",
+      "FR",
+      "RL",
+      "RR"
+    ],
+    "foot_contact_geoms": [
+      "ground",
+      "stairs_f1_step01",
+      "stairs_f1_step02",
+      "stairs_f1_step03",
+      "stairs_f1_step04",
+      "stairs_f1_step05",
+      "stairs_f1_step06",
+      "stairs_f1_step07",
+      "stairs_f1_step08",
+      "stairs_f2_step01",
+      "stairs_f2_step02",
+      "stairs_f2_step03",
+      "stairs_f2_step04",
+      "stairs_f2_step05",
+      "stairs_f2_step06",
+      "stairs_f2_step07",
+      "stairs_f2_step08",
+      "stairs_f2_step09",
+      "stairs_f3_step01",
+      "stairs_f3_step02",
+      "stairs_f3_step03",
+      "stairs_f3_step04",
+      "stairs_f3_step05",
+      "stairs_f3_step06",
+      "stairs_f3_step07",
+      "stairs_f3_step08",
+      "stairs_turn1",
+      "stairs_turn2",
+      "stairs_upper_deck"
+    ]
+  },
+  {
+    "world": "factory_with_stairs",
+    "robot_model": "assembly",
+    "controller": "terrain",
+    "max_forward_reference_mps": 0.83,
+    "result": "reached",
+    "elapsed_sim_s": 66.425,
+    "target_index": 5,
+    "start_waypoints_xyz_m": [
+      [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      [
+        26.4653,
+        9.8587,
+        0.0
+      ],
+      [
+        28.9634,
+        9.9553,
+        0.0
+      ],
+      [
+        33.331,
+        10.1243,
+        1.2726
+      ],
+      [
+        33.1492,
+        14.8211,
+        2.7328
+      ],
+      [
+        28.536,
+        14.6426,
+        3.9837
+      ]
+    ],
+    "arrival_times_sim_s": [
+      39.25,
+      42.985,
+      49.48,
+      57.555,
+      65.42
+    ],
+    "end_xyz_m": [
+      28.6387,
+      14.6445,
+      4.3255
+    ],
+    "end_support_z_m": 3.9837,
+    "max_support_z_m": 3.9837,
+    "min_base_clearance_m": 0.2642,
+    "max_tilt_deg": 32.94,
+    "peak_contacts": 6,
+    "peak_robot_self_contacts": 0,
+    "end_feet_in_contact": [
+      "FL",
+      "FR",
+      "RL",
+      "RR"
+    ],
+    "foot_contact_geoms": [
+      "background_ground",
+      "stairs_f1_step01",
+      "stairs_f1_step02",
+      "stairs_f1_step03",
+      "stairs_f1_step04",
+      "stairs_f1_step05",
+      "stairs_f1_step06",
+      "stairs_f1_step07",
+      "stairs_f1_step08",
+      "stairs_f2_step01",
+      "stairs_f2_step02",
+      "stairs_f2_step03",
+      "stairs_f2_step04",
+      "stairs_f2_step05",
+      "stairs_f2_step06",
+      "stairs_f2_step07",
+      "stairs_f2_step08",
+      "stairs_f2_step09",
+      "stairs_f3_step01",
+      "stairs_f3_step02",
+      "stairs_f3_step03",
+      "stairs_f3_step04",
+      "stairs_f3_step05",
+      "stairs_f3_step06",
+      "stairs_f3_step07",
+      "stairs_f3_step08",
+      "stairs_turn1",
+      "stairs_turn2",
+      "stairs_upper_deck",
+      "yard_floor"
+    ]
+  }
+]

@@ -8,7 +8,7 @@ def build_gpu_raycaster(model, max_range, geomgroup):
     except ImportError as exc:
         raise RuntimeError(
             "GPU LiDAR requires Warp and the pinned MuJoCo-LiDAR assets. "
-            "Run scripts/deploy_arm64.sh or select lidar_backend:=cpu."
+            "Follow the x86_64 installation steps in docs/WSL2.md or select lidar_backend:=cpu."
         ) from exc
 
     wp.init()

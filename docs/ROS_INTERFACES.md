@@ -9,7 +9,13 @@
 | /tf_static | tf2_msgs/msg/TFMessage | transient local，base_link→livox_frame，取自实际模型站点。 |
 | /go2_mujoco_sim/pause、resume、reset | std_srvs/srv/Trigger | reset 保留暂停状态，清除累计时间和控制历史。 |
 
-`params_file:=` 指定 ROS YAML，可设置 lidar_backend、point_rate、scan_hz、min_range、max_range、mount_xyz、mount_rpy。启动时可显式传入 `lidar_backend:=gpu`（默认）或 `lidar_backend:=cpu` 覆盖文件配置。该参数在启动时生效，timed 和 snapshot 均可使用。launch 另提供 world、lidar、controller、gui、rviz、use_sim_time、demo_forward、assets 和 python。RViz 的 Fixed Frame 为 livox_frame。本节的兼容模式采用单姿态扫描。常规启动默认使用下文的完整传感器接口。
+`params_file:=` 指定 ROS YAML，可设置 lidar_backend、point_rate、scan_hz、min_range、max_range、mount_xyz、mount_rpy。启动时可显式传入 `lidar_backend:=gpu`（默认）或 `lidar_backend:=cpu` 覆盖文件配置。该参数在启动时生效，timed 和 snapshot 均可使用。launch 另提供 world、lidar、controller、gui、rviz、use_sim_time、demo_forward、assets 和 python。本节的兼容模式采用单姿态扫描。常规启动默认使用下文的完整传感器接口。
+
+RViz 默认以机身 `base_link` 为 Fixed Frame，从 Go2 后上方向前看。它通过 `base_link → livox_frame` 安装 TF 显示点云，抵消了默认装配中雷达向下的 30° 安装角。机器人自身在坡道上的俯仰仍会反映在画面中。
+
+两个机器人启动入口接受相同的参数。普通入口默认 `world:=factory`，带梯入口默认 `world:=factory_with_stairs`。两者都可传入 `world:=two_floor_stairs` 单独验证楼梯。窗口上限 `gui_fps:=30`，启动阴影 `gui_shadows:=false`，按 `S` 可切换。`collision_profile` 是启动时读取的只读字符串，默认 `full`，可选 `sparse`。两种配置都允许机器人接触地形和编辑器里的方块、圆柱体，并屏蔽机器人自身各连杆之间的接触。
+
+仿真按固定的 4 ms（`default`）或 5 ms（`terrain`）步长逐步发布。ROS 定时器偶尔延迟时按实际经过的墙钟时间补步，每次回调最多处理四步，传感器时间戳仍来自仿真时间。暂停期间不累计步数，恢复和重置会重新对齐墙钟。
 
 ## 对接本机 SLAM 和导航
 

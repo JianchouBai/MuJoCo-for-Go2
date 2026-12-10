@@ -1,14 +1,14 @@
 # Go2 MuJoCo 仿真平台设计
 
-2026-11-27。用户已选定独立平台路线。此设计供实现前确认，首个交付边界为 Phase 0–1。
+2026-11-27 的初版设计选定独立平台，首个交付边界为 Phase 0–1。下文记录当时的设计与验收条件。当前部署说明见[仓库 README](../../../README.md)。
 
 ## 集成边界和来源
 
 以独立仓库 `/home/bjc/WorkSpace/ws_mujoco` 维护仿真、机器人描述和启动入口。开发分支为 `feature/go2-sim`，完整任务工作区放在 `/home/bjc/WorkSpace/.worktrees/ws_mujoco-feature-go2-sim`。GLIM、FAST-LIO、Funny 和 NavTest02 是外部消费者。验证通过本机回环上的独立 ROS 域进行，域内只启用仿真控制和相应消费者。
 
-已比较两种路线。维护上游示例补丁可以快速出图，但节点继承运动控制器，物理回调同时负责 ROS、推理和射线，GUI 拥有步进线程。用户选定独立平台。独立平台复用固定的策略、模型和射线模块，自行管理 ROS 序列化与调度，使无窗口测试和交互启动共用一个物理循环。Humble 的 mujoco_ros2_control 有 arm64 二进制包，作为以后接入 ros2_control 的参考；首期的关节位置执行器由 MuJoCo 管理。
+已比较两种路线。维护上游示例补丁可以快速出图，但节点继承运动控制器，物理回调同时负责 ROS、推理和射线，GUI 拥有步进线程。用户选定独立平台。独立平台复用固定的策略、模型和射线模块，自行管理 ROS 序列化与调度，使无窗口测试和交互启动共用一个物理循环。首期的关节位置执行器由 MuJoCo 管理，Humble 的 mujoco_ros2_control 是当时评估的备选方案。
 
-MuJoCo 3.9.0，OpenCV DNN CPU（本机完整探针 4.11.0），NumPy 1.26.4，MuJoCo-LiDAR v0.3.5 提交 `e6b879df4b96daaed30ef10fe02650d29048fa9b`。策略加载规范采用该提交的 examples/unitree_go2.py、examples/onnx/go2_policy.onnx 和 models/scene_go2.xml。上游锁定的 ORT 1.19.2 在本机退出 134，单线程也复现；另一 ARM64 wheel 1.23.2 同样中止。经实际步态验证，建议 Orin 默认用 OpenCV DNN CPU 执行同一 ONNX，并把 ORT 限定为显式选择、经子进程探针通过的后端。部署脚本在 Python 3.10 独立 venv 中安装带哈希锁的 ARM64 依赖，显式接入 Humble 和兼容的系统依赖，禁用用户 site 包的隐式覆盖。固定上游文件清单、SHA-256 和 notices；从来源获取原始权重，提供离线本地资产入口。上游权重 SHA-256 为 `8f080e154475621caa89c4959c22f3f6521baca0121620666dc6894c3f122510`，根目录有 MIT，缺少独立的权重来源说明；交付源码不打包此权重。网格附 Unitree BSD-3-Clause 声明。部署优先选择 wheel 并在文档记录实测下载量和安装体积。
+MuJoCo 3.9.0，OpenCV DNN CPU（本机完整探针 4.11.0），NumPy 1.26.4，MuJoCo-LiDAR v0.3.5 提交 `e6b879df4b96daaed30ef10fe02650d29048fa9b`。策略加载规范采用该提交的 examples/unitree_go2.py、examples/onnx/go2_policy.onnx 和 models/scene_go2.xml。在当时的 Orin 测试机上，上游锁定的 ORT 1.19.2 退出 134，单线程也复现，ORT 1.23.2 同样中止。首期步态验证使用 OpenCV DNN CPU 执行同一 ONNX。固定上游文件清单、SHA-256 和 notices；从来源获取原始权重，提供离线本地资产入口。上游权重 SHA-256 为 `8f080e154475621caa89c4959c22f3f6521baca0121620666dc6894c3f122510`，根目录有 MIT，缺少独立的权重来源说明；交付源码不打包此权重。网格附 Unitree BSD-3-Clause 声明。实测下载量和安装体积见[首期报告](../../reports/phase1.md)。
 
 ## 数据流和所有权
 
@@ -23,7 +23,7 @@ MuJoCo 3.9.0，OpenCV DNN CPU（本机完整探针 4.11.0），NumPy 1.26.4，Mu
 | 阶段 | 交付与验收 |
 |---|---|
 | 0 可行性 | 核实系统和 wheel，比较实际驱动、录包和上游源码，在 Orin 上实跑原版加载路径并记录异常和有界对照实验。 |
-| 1 平地 | ARM64 安装脚本、依赖锁、资产清单、模型与平地、配置、launch 和 RViz。用 `world:=flat lidar:=mid360 controller:=default use_sim_time:=true`；`gui` 切换 viewer，`rviz` 可单独启动。在 5 s 仿真窗口内站立，稳定段底座高于 0.18 m，横滚和俯仰绝对值小于 0.5 rad；在相同初态下给 0.5 m/s 正向指令，5 s 内净前移至少 0.5 m。检查实际 DDS 解码、字节数、递增仿真戳、10 Hz、已知靶面距离和 RViz 显示状态。记录 RTF 与有效回波数。 |
+| 1 平地 | 依赖锁、资产清单、模型与平地、配置、launch 和 RViz。用 `world:=flat lidar:=mid360 controller:=default use_sim_time:=true`；`gui` 切换 viewer，`rviz` 可单独启动。在 5 s 仿真窗口内站立，稳定段底座高于 0.18 m，横滚和俯仰绝对值小于 0.5 rad；在相同初态下给 0.5 m/s 正向指令，5 s 内净前移至少 0.5 m。检查实际 DDS 解码、字节数、递增仿真戳、10 Hz、已知靶面距离和 RViz 显示状态。记录 RTF 与有效回波数。 |
 | 2 三轴控制 | 订阅可 remap 的 `/cmd_vel`（Twist），限幅、超时、非有限输入处理与跌倒检测。分别实测正负 vx、vy、wz 和超时停止，测量相对机体初始姿态的位移与航向。 |
 | 3 传感器 | 可配置 10/20 Hz CustomMsg 与本机转换器兼容的 22 B PointCloud2，首点整数 ns 和相对纳秒，可靠 IMU 200 Hz、关节状态和独立真值里程计各 50 Hz。按真实步进分批追踪光束，坐标对应各自采样时刻的雷达系；用移动标靶或机器人相对墙面的运动量验证畸变及去畸变残差。传感器安装 TF 由描述独占。标准 Imu 输出 m/s²、rad/s，提供显式硬件兼容 g 配置用于现有 GLIM 配置，姿态未知时设置协方差首项为 -1。在 IMU 实际站点模拟重力与旋转杠杆臂。 |
 | 4 SLAM | 分别接现有 GLIM、FAST-LIO2、Funny。通过外部参数、重映射、安装外参和 TF 所有权对齐；记录实际地图、定位轨迹与同时间真值误差。若消费者缺失则单列录包/回放条件和覆盖范围。 |

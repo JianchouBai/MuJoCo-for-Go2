@@ -1,22 +1,28 @@
 # 交接
 
-正式运行目录为 `/home/bjc/WorkSpace/ws_mujoco`。本地 `main` 已快进合入 `feature/go2-sim` 的实现提交 `f2f2025`。正式目录使用独立重建的 `.venv`、通过哈希校验的基础和地形策略资产，以及在该目录构建的三个 ROS 包。日常启动见 [README](../README.md)。
+2026-12-09 起，部署目标为 x86_64 WSL2。清理旧部署用例后，在本机 RTX 5060 Ti 上运行 `GO2_TEST_GPU=1 python -m pytest -q tests`，198 项全部通过。
+
+安装和启动见 [README](../README.md)。2026-11-27 的 Jetson 验收目录为 `/home/bjc/WorkSpace/ws_mujoco`。本地 `main` 已快进合入 `feature/go2-sim` 的实现提交 `f2f2025`。正式目录使用独立重建的 `.venv`、通过哈希校验的基础和地形策略资产，以及在该目录构建的三个 ROS 包。
 
 用户已在正式目录验证运行。2026-11-27 已移除 Go2 仿真和相机调试工作树，保留已合入 main 的本地分支 `feature/go2-sim` 和 `feature/camera-drag`。历史录包、地图与运行日志现位于正式目录的 `.runtime/`，两份开发评审记录位于 `.superpowers/retired/`。迁移时按 SHA-256 校验了 389 个文件。清理后从正式目录加载 building 场景和 terrain 策略，物理推进 0.1 秒后取得 11,864 个雷达回波；对归档录包离线复核了 400 对扫描。
 
 2026-11-27 在正式目录复验，三个包的安装前缀均位于该目录。pytest 通过 123 项，colcon 汇总 60 项、0 错误、0 失败、1 跳过。用域 89 在本机启动双层建筑和地形策略（无窗口），从另一进程收到 10 对同时间戳的 Livox 和 PointCloud2 扫描。按仿真时间计，点云 10.01 Hz、IMU 200 Hz、时钟 100 Hz，停止后仿真节点正常退出。
 
+## 点云楼梯工厂
+
+`only_robot.launch.py` 默认普通工厂，`only_robot_withstair.launch.py` 默认带梯工厂，`two_floor_stairs` 用于单独复测楼梯。两入口默认 `collision_profile:=full`，原形状对照可选 `sparse`。在实测楼梯上选择 `controller:=terrain`。全包络下，小腿外壳也可能承担地面反力，以脚球接触数判停时要查看实际承重。测量图、几何尺寸、安装位置、走行结果和窗口性能见[验收记录](reports/mujoco-improvements/README.md)。
+
 ## x86_64 多位姿 GPU 雷达
 
 本次交付位于独立 worktree `ws_mujoco-lidar-batch`、分支 `perf/mid360-multipose`，基于 `e76fbd1`。ROS 继续默认使用 `gpu`，离线 API 继续默认使用 `cpu`。RTX 5060 Ti 实测选用 `lidar_backend:=gpu_optimized lidar_batch_ms:=40 sensor_mode:=timed`。项目内 `optimized_lidar.py` 管理固定与运动几何体和设备缓冲，`optimized_kernels.py` 复用固定资产的几何函数。中途重置会丢弃待算段并使静态位姿缓存失效。
 
-构建后按 [README](../README.md) 启动；在已加载环境中运行 `GO2_TEST_GPU=1 python -m pytest -q tests`。窗口对照可用 `python tools/lidar_benchmark.py .runtime/recheck --world factory --case E --launch-arg lidar_batch_ms:=40` 复跑。每轮选新的输出目录，程序启动并关闭专属本地 ROS 域中的实例。长稳测试另加 `--seconds 1800 --warmup 10 --audit-timed`，会逐帧核对两路消息、束序和发射时间。桌面测试、与历史 Jetson 数据的适用范围及已知回归状态见[本轮报告](reports/lidar-batching/README.md)。
+构建后按 [README](../README.md) 启动；在已加载环境中运行 `GO2_TEST_GPU=1 python -m pytest -q tests`。窗口对照可用 `python tools/lidar_benchmark.py .runtime/recheck --world factory --case E --launch-arg lidar_batch_ms:=40` 复跑。每轮选新的输出目录，程序启动并关闭专属本地 ROS 域中的实例。长稳测试另加 `--seconds 1800 --warmup 10 --audit-timed`，会逐帧核对两路消息、束序和发射时间。桌面测试、与历史 Jetson 数据的适用范围及当时的回归结果见[本轮报告](reports/lidar-batching/README.md)。
 
-本机工厂 headless 连续 30 分钟实收 17,966 对点云，9.981 Hz 墙钟、RTF 0.9981、IMU 200 Hz 仿真频率。扫描缺失和重复均为零，进程树 RSS 在 658.789–658.805 MiB 之间。GUI 单独测得 8.887 Hz、RTF 0.891。原生 x86 pytest 有 167 项通过及 4 项既存 ARM64 部署前置条件失败，colcon 60 项通过。原始分钟统计见[长稳记录](reports/lidar-batching/soak.json)。
+本机工厂 headless 连续 30 分钟实收 17,966 对点云，9.981 Hz 墙钟、RTF 0.9981、IMU 200 Hz 仿真频率。扫描缺失和重复均为零，进程树 RSS 在 658.789–658.805 MiB 之间。GUI 单独测得 8.887 Hz、RTF 0.891。该次 x86 pytest 记录为 167 项通过、4 项旧部署测试失败，colcon 60 项通过。原始分钟统计见[长稳记录](reports/lidar-batching/soak.json)。
 
 ## Jetson 上的 GPU 雷达和 CPU 物理
 
-2026-11-30 在现有主工作区验证。ROS 默认 `lidar_backend:=gpu`，设备为 Orin 的 `cuda:0`。GPU 计算 MID360 对场景和机身的射线交点，CPU 执行原生 MuJoCo 动力学、碰撞、策略推理和消息组装。Python 离线 API 保留 CPU 默认值。Warp 1.11.0 ARM64 wheel 与 MuJoCo-LiDAR v0.3.5 的 Warp 模块均锁定 SHA-256。实现位于 `gpu_lidar.py`、`lidar.py`、`core.py`，ROS 入口见 `node.py`、`only_robot.launch.py`、`simulation.yaml`。
+以下为 2026-11-30 的 Jetson 历史测量。该次 ROS 测试使用 `lidar_backend:=gpu`，设备为 Orin 的 `cuda:0`。GPU 计算 MID360 对场景和机身的射线交点，CPU 执行原生 MuJoCo 动力学、碰撞、策略推理和消息组装。Python 离线 API 保留 CPU 默认值。当时使用 Warp 1.11.0 和 MuJoCo-LiDAR v0.3.5 的 Warp 模块。实现位于 `gpu_lidar.py`、`lidar.py`、`core.py`，ROS 入口见 `node.py`、`only_robot.launch.py`、`simulation.yaml`。
 
 运行 `GO2_TEST_GPU=1 python -m pytest -q tests` 得到 138 项通过。三个场景均以同一轨迹和发射时刻比较 CPU/GPU 回波。对特殊后置安装的 45° 向下射线，原 CPU 批量查询遗漏壳体顶面。MuJoCo 单束参考与 GPU 都测得距壳体 0.019799 m，GPU 正确屏蔽该束。工厂真实 ROS launch 收到 10 对 Livox/PointCloud2 扫描，平均每帧 8,348 点，IMU 为 200 Hz 仿真频率。
 
@@ -29,9 +35,9 @@
 | GPU / Mesa llvmpipe | 24.1–28.3% | 6.15–6.19 | 0.617–0.626 |
 | CPU / 无窗口（单轮对照） | 0.0% | 6.85 | 0.685 |
 
-原生与软件窗口均在现有 X11 桌面 `:0`，分辨率 1024×768。软件窗口测试仅对子进程设置 Mesa 环境，确认 OpenGL renderer 为 llvmpipe，同时 CUDA 雷达使用 Orin。窗口配置待用户确认。原始报告位于本工作区 `.superpowers/gpu-lidar/bench-kalkzeca/` 和 `.superpowers/gpu-lidar/cpu-window-kluq7_gt/`。
+原生与软件窗口均在现有 X11 桌面 `:0`，分辨率 1024×768。软件窗口测试仅对子进程设置 Mesa 环境，确认 OpenGL renderer 为 llvmpipe，同时 CUDA 雷达使用 Orin。原始报告存于当时的验收工作区 `.superpowers/gpu-lidar/bench-kalkzeca/` 和 `.superpowers/gpu-lidar/cpu-window-kluq7_gt/`。
 
-单独统计两个查看器在预热后 15 秒内完成的 GLFW 缓冲交换。NVIDIA 窗口提交 396 帧（26.4 FPS），llvmpipe 窗口提交 4 帧（0.27 FPS）。两次补测均在实际窗口内读取 renderer，使用原有按绘制耗时调节刷新周期的逻辑。数据见 `.superpowers/gpu-lidar/fps-whxul_et/summary.json`。当前建议点云采集无窗口，需要交互时使用 GPU 窗口。
+单独统计两个查看器在预热后 15 秒内完成的 GLFW 缓冲交换。NVIDIA 窗口提交 396 帧（26.4 FPS），llvmpipe 窗口提交 4 帧（0.27 FPS）。两次补测均在实际窗口内读取 renderer，使用原有按绘制耗时调节刷新周期的逻辑。数据见 `.superpowers/gpu-lidar/fps-whxul_et/summary.json`。
 
 ## GasTrace 工厂场景
 

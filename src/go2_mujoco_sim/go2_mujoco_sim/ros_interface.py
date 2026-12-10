@@ -1,6 +1,7 @@
 """Integer simulation time and the XYZ point cloud wire representation."""
 
 from dataclasses import dataclass
+import time
 
 import numpy as np
 
@@ -8,6 +9,13 @@ import numpy as np
 NANOSECONDS_PER_SECOND = 1_000_000_000
 STEP_NS = 4_000_000
 CLOCK_HZ = 100
+
+
+def wall_time_ns() -> int:
+    """Monotonic elapsed wall time, free of WSL's guest-clock rate adjustments."""
+    if hasattr(time, 'CLOCK_MONOTONIC_RAW'):
+        return time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW)
+    return time.monotonic_ns()
 
 
 def validate_step_ns(step_ns: int) -> int:

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import yaml
 
 from go2_mujoco_sim.ros_interface import SimulationTimeline, pack_xyz, stamp_parts
 
@@ -81,7 +82,30 @@ def test_stamp_parts_normalize_nanoseconds_at_second_boundaries():
     assert stamp_parts(1_004_000_000) == (1, 4_000_000)
 
 
-def _run_launch_service(probe, params_file, interrupt):
+def test_both_robot_entries_share_arguments_with_distinct_factory_defaults():
+    from launch import LaunchContext
+    from launch.actions import DeclareLaunchArgument
+    from launch.utilities import perform_substitutions
+
+    launch_dir = Path(__file__).resolve().parents[1] / 'src/go2_mujoco_sim/launch'
+    context = LaunchContext()
+    # Evaluate world-dependent defaults against the same scene in both entry points.
+    context.launch_configurations['world'] = 'factory'
+    signatures = []
+    for filename, expected in [('only_robot.launch.py', 'factory'),
+                               ('only_robot_withstair.launch.py', 'factory_with_stairs')]:
+        spec = spec_from_file_location('checked_robot_entry', launch_dir / filename)
+        module = module_from_spec(spec)
+        spec.loader.exec_module(module)
+        defaults = {action.name: (perform_substitutions(context, action.default_value), action.description)
+                    for action in module.generate_launch_description().entities
+                    if isinstance(action, DeclareLaunchArgument)}
+        assert defaults.pop('world')[0] == expected
+        signatures.append(defaults)
+    assert signatures[0] == signatures[1]
+
+
+def _run_launch_service(probe, params_file, interrupt, filename, launch_arguments):
     from launch import LaunchDescription, LaunchService
     from launch.actions import (
         EmitEvent, RegisterEventHandler, SetEnvironmentVariable, SetLaunchConfiguration,
@@ -89,7 +113,7 @@ def _run_launch_service(probe, params_file, interrupt):
     from launch.event_handlers import OnProcessIO
     from launch.events import Shutdown
 
-    launch_file = Path(__file__).resolve().parents[1] / 'src/go2_mujoco_sim/launch/only_robot.launch.py'
+    launch_file = Path(__file__).resolve().parents[1] / 'src/go2_mujoco_sim/launch' / filename
     spec = spec_from_file_location('go2_simulation_launch_test', launch_file)
     simulation = module_from_spec(spec)
     spec.loader.exec_module(simulation)
@@ -100,6 +124,7 @@ def _run_launch_service(probe, params_file, interrupt):
         SetLaunchConfiguration('python', probe),
         SetLaunchConfiguration('assets', 'selected assets'),
         SetLaunchConfiguration('params_file', params_file),
+        *(SetLaunchConfiguration(name, value) for name, value in launch_arguments.items()),
     ]
     if interrupt:
         def on_probe_ready(event):
@@ -114,15 +139,20 @@ def _run_launch_service(probe, params_file, interrupt):
     return service.run()
 
 
-def _run_launch_probe(tmp_path, returncode):
+def _run_launch_probe(tmp_path, returncode, filename='only_robot.launch.py', file_params=None, **launch_arguments):
     pytest.importorskip('launch')
     probe_output = tmp_path / 'child.json'
     probe = tmp_path / 'selected python'
     probe.write_text(
         '#!/usr/bin/python3\n'
-        'import json, os, signal, sys, time\n'
+        'import json, os, signal, sys, time, yaml\n'
+        'params = {}\n'
+        'for i, arg in enumerate(sys.argv):\n'
+        '    if arg == "--params-file":\n'
+        '        with open(sys.argv[i + 1]) as stream:\n'
+        '            params.update(yaml.safe_load(stream)["/**"]["ros__parameters"])\n'
         f'with open({str(probe_output)!r}, "w") as result:\n'
-        '    json.dump({"args": sys.argv[1:], "path": os.environ.get("PYTHONPATH")}, result)\n'
+        '    json.dump({"args": sys.argv[1:], "path": os.environ.get("PYTHONPATH"), "params": params}, result)\n'
         + ('def interrupt(_signum, _frame):\n'
            '    print("probe-received-sigint", flush=True)\n'
            '    raise SystemExit(130)\n'
@@ -134,10 +164,10 @@ def _run_launch_probe(tmp_path, returncode):
     )
     probe.chmod(0o755)
     params_file = tmp_path / 'config.yaml'
-    params_file.write_text('/**:\n  ros__parameters:\n    scan_hz: 10\n')
+    params_file.write_text(yaml.safe_dump({'/**': {'ros__parameters': {'scan_hz': 10, **(file_params or {})}}}))
     launch_log = tmp_path / 'launch.log'
     launch_command = [sys.executable, str(Path(__file__).resolve()), str(probe),
-                      str(params_file), str(returncode is None)]
+                      str(params_file), str(returncode is None), filename, json.dumps(launch_arguments)]
     env = {
         **os.environ,
         'ROS_LOG_DIR': str(tmp_path / 'launch-logs'),
@@ -174,6 +204,52 @@ def test_launch_uses_selected_python_and_prepends_selected_asset_source(tmp_path
     assert result['path'].split(os.pathsep) == [
         str(tmp_path / 'selected assets' / 'src'), '/old-assets/src', '/ros-overlay',
     ]
+
+
+FACTORY_SPAWN = {'spawn_x': 60.0, 'spawn_y': -20.0, 'spawn_z': 0.32, 'spawn_yaw': np.pi}
+
+
+@pytest.mark.parametrize(('filename', 'arguments', 'world', 'spawn'), [
+    ('only_robot.launch.py', {}, 'factory', FACTORY_SPAWN),
+    ('only_robot_withstair.launch.py', {}, 'factory_with_stairs', {}),
+    ('only_robot.launch.py', {'world': 'flat'}, 'flat', FACTORY_SPAWN),
+    ('only_robot.launch.py', {'world': 'building'}, 'building', FACTORY_SPAWN),
+    ('only_robot_withstair.launch.py', {'world': 'factory'}, 'factory', FACTORY_SPAWN),
+    ('only_robot.launch.py', {'world': 'two_floor_stairs', 'spawn_yaw': '0'},
+     'two_floor_stairs', {'spawn_yaw': 0.0}),
+])
+def test_robot_launch_passes_world_specific_spawn(tmp_path, filename, arguments, world, spawn):
+    status, result, output = _run_launch_probe(tmp_path, 0, filename, **arguments)
+
+    assert status == 0, output
+    params = result['params']
+    assert params['world'] == world
+    assert {name: value for name, value in params.items() if name.startswith('spawn_')} == spawn
+
+
+def test_robot_launch_explicit_spawn_overrides_and_empty_fallback(tmp_path):
+    status, result, output = _run_launch_probe(tmp_path, 0, file_params={'spawn_x': 8.5, 'spawn_y': 9.5},
+                                               spawn_x='', spawn_y='0', collision_profile='sparse',
+                                               gui_fps='45', gui_shadows='true')
+
+    assert status == 0, output
+    params = result['params']
+    assert {name: params[name] for name in FACTORY_SPAWN} == {**FACTORY_SPAWN, 'spawn_x': 8.5, 'spawn_y': 0.0}
+    assert params['collision_profile'] == 'sparse'
+    assert params['gui_fps'] == 45
+    assert params['gui_shadows'] is True
+
+
+def test_robot_launch_recognizes_the_installed_stairs_xml_by_path(tmp_path):
+    from ament_index_python.packages import get_package_share_directory
+
+    desc = Path(get_package_share_directory('go2_mujoco_description'))
+    world = str(desc / 'worlds/factory_with_stairs.xml')
+    status, result, output = _run_launch_probe(tmp_path, 0, world=world)
+
+    assert status == 0, output
+    assert result['params']['world'] == world
+    assert FACTORY_SPAWN.keys().isdisjoint(result['params'])
 
 
 def test_launch_reports_simulator_failure(tmp_path):
@@ -215,5 +291,5 @@ def test_viewer_releases_glfw_when_window_creation_fails(monkeypatch):
 
 
 if __name__ == '__main__':
-    probe, params_file, interrupt = sys.argv[1:]
-    raise SystemExit(_run_launch_service(probe, params_file, interrupt == 'True'))
+    probe, params_file, interrupt, filename, arguments = sys.argv[1:]
+    raise SystemExit(_run_launch_service(probe, params_file, interrupt == 'True', filename, json.loads(arguments)))
