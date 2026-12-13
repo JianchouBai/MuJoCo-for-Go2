@@ -37,7 +37,7 @@ ros2 launch go2_mujoco_sim only_robot.launch.py world:=two_floor_stairs controll
 
 复测可运行 `python tools/measure_stairs_pcd.py --output /tmp/go2-stairs`。脚本从工作区的 `Resource/Map/3th_to_4th_floor` 读取点云。若数据另存，可用 `--input` 指定含 `GroundMap.pcd` 和 `GlobalMap.pcd` 的目录。
 
-使用 `controller:=terrain` 时，松开速度指令、在平地站稳后，控制器会通过前后腿和左右腿的关节目标逐渐调平机身。重新起步时平滑撤出修正。坡道和前后脚跨台阶时沿用地形策略的平衡姿态。
+使用 `controller:=terrain` 时，机器狗在平地行走会根据机身俯仰调整前后腿的关节目标，抑制持续抬头。平地站稳后，控制器也会调平左右侧倾。进入坡道或前后脚跨在不同台阶时，调平修正会平滑退出，让地形策略调整机身姿态。
 
 ### 其他启动方式
 

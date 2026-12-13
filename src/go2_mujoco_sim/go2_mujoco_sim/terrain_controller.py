@@ -126,21 +126,25 @@ class TerrainController:
             heights.append(origin[2] - depth)
         return np.ptp(heights) < .012
 
-    def _level_at_rest(self, data, command, up):
-        stable = (not np.any(command) and up[2] > .93
-                  and np.linalg.norm(data.qvel[:3]) < .16
-                  and np.linalg.norm(data.qvel[3:6]) < .7 and self._level_support(data))
-        if stable:
+    def _level_on_flat_ground(self, data, command, up):
+        moving = np.any(command)
+        level_support = up[2] > .93 and self._level_support(data)
+        if (level_support and not moving and np.linalg.norm(data.qvel[:3]) < .16
+                and np.linalg.norm(data.qvel[3:6]) < .7):
             self._idle_time += POLICY_PERIOD_S
             if self._idle_time >= .8:
-                # A low nose needs longer front legs. A raised left side needs
-                # shorter left legs. Integrate the measured attitude at 50 Hz.
-                error = np.array([-2.2 * up[0], -1.4 * up[1]])
-                self._stance_trim += POLICY_PERIOD_S * error
-                np.clip(self._stance_trim, [-.25, -.15], [.25, .15], out=self._stance_trim)
+                self._stance_trim[1] -= POLICY_PERIOD_S * 1.4 * up[1]
+        elif level_support and moving:
+            self._idle_time = 0.
+            # Leave lateral balance to the gait during each weight transfer.
+            self._stance_trim[1] -= np.clip(self._stance_trim[1], -.02, .02)
         else:
             self._idle_time = 0.
             self._stance_trim -= np.clip(self._stance_trim, -.02, .02)
+        if level_support and (moving or self._idle_time >= .8):
+            # A raised nose needs shorter front legs and longer rear legs.
+            self._stance_trim[0] -= POLICY_PERIOD_S * 2.2 * up[0]
+        np.clip(self._stance_trim, [-.25, -.15], [.25, .15], out=self._stance_trim)
         if self._stance_trim.any():
             pitch, roll = self._stance_trim
             change = pitch * FRONT_REAR + roll * LEFT_RIGHT
@@ -159,7 +163,7 @@ class TerrainController:
             raise ValueError('nonfinite terrain policy observation')
         np.clip(self._infer(), -100., 100., out=self.action)
         self.target[:] = HOME + self.action * .25
-        self._level_at_rest(data, command, up)
+        self._level_on_flat_ground(data, command, up)
 
     def apply(self, data):
         velocity = data.qvel[6:18]

@@ -1,0 +1,23 @@
+{
+  "python": "/home/bjc-go2/WorkSpace/ws_GasTrace/simulators/ws_mujoco/.venv/bin/python",
+  "terrain_installed_path": "/home/bjc-go2/WorkSpace/ws_GasTrace/simulators/ws_mujoco/install/go2_mujoco_sim/local/lib/python3.10/dist-packages/go2_mujoco_sim/terrain_controller.py",
+  "terrain_source": "/home/bjc-go2/WorkSpace/ws_GasTrace/simulators/ws_mujoco/src/go2_mujoco_sim/go2_mujoco_sim/terrain_controller.py",
+  "terrain_sha256": "1341ed23c080d9ba86eec7d0aa00d70fe45bf682422a6c1df453813b952f415c",
+  "payload": "/home/bjc-go2/WorkSpace/ws_GasTrace/simulators/ws_mujoco/install/go2_mujoco_description/share/go2_mujoco_description/payload",
+  "scan_diagnostic": "/home/bjc-go2/WorkSpace/ws_GasTrace/logs/stair-pitch-check-20261212-dlKBff/diag/scan_planner_node",
+  "scan_diagnostic_sha256": "1146cf35743cef65e1d93f259861b09f897eab641ba0d79993303257f800ac68",
+  "mode3_planner_sources": {
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/bspline_opt/src/bspline_optimizer.cpp": "9744424bd58841213230e95b252706360b1d4db10eaf30e7f6bf34a857a87568",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/bspline_opt/src/uniform_bspline.cpp": "e91c5a429155738389602dc4c50301ea65f8f134809406545779c1bf0c1d7a8b",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/plan_env/include/plan_env/grid_map.h": "2d854b7373c55757798bb10396e00ddd51afe40b078024044b215c0b020966bc",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/plan_env/src/grid_map.cpp": "d54fad02b7d84e015028b10e898fd2e5d44ad6870ce8d7f66d5ccb63bc4ba7cf",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/scan_planner/CMakeLists.txt": "af438d2ab58c86705082f988b0b66850eb229ac005523d72ba06c6f2b9a01836",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/scan_planner/config/planner.yaml": "0b2466d901b6915bf4d5f185cb607bab47fb74aa1508723f03f7564e80324739",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/scan_planner/include/plan_manage/plan_container.hpp": "e01140389b7fd1d39bb24584908320e7d0e41d4a46e0be70b7fec798215c87ec",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/scan_planner/include/plan_manage/planner_manager.h": "35d4cd493c2a55f25e87e51d9adb2fcfc87f49e683d3d15fdd98e06a7035154e",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/scan_planner/include/plan_manage/scan_replan_fsm.h": "ae426729899753a596dc676701a3868c668a89cf5d2346ba81bc86873f9dd989",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/scan_planner/src/planner_manager.cpp": "2229c280327871d689cda3753cc1c986ba17f93f7c16de54065c1e56fca58395",
+    "/home/bjc-go2/WorkSpace/ws_GasTrace/src/scan_native_bringup/scan_planner/src/scan_replan_fsm.cpp": "cfa57ecf6dd59eaa6a2bdbf6cf4686bec92509d36c760c1c8735fa8550e31933"
+  },
+  "world_z_center_shift_m": 0.0
+}
