@@ -12,6 +12,19 @@
       <material name="payload_${mesh}"><color rgba="${rgba}"/></material>
     </visual>
   </xacro:macro>
+  <xacro:macro name="payload_probe" params="name mesh seat_y site_y site_z">
+    <link name="${name}_mount">
+      <visual>
+        <geometry><mesh filename="package://go2_mujoco_description/payload/assets/${mesh}.obj"/></geometry>
+        <material name="payload_${mesh}">
+          <texture filename="package://go2_mujoco_description/payload/assets/sensor_palette.png"/>
+        </material>
+      </visual>
+    </link>
+    <xacro:payload_fixed parent="compute_base" child="${name}_mount" xyz="-.12600046 ${seat_y} .00400020"/>
+    <link name="${name}"/>
+    <xacro:payload_fixed parent="${name}_mount" child="${name}" xyz="0 ${site_y} ${site_z}"/>
+  </xacro:macro>
   <xacro:macro name="go2_assembly">
     <link name="go2_payload"/>
     <xacro:payload_fixed parent="base_link" child="go2_payload" xyz="0.301075181 0 0.000093137"/>
@@ -26,6 +39,9 @@
     <xacro:payload_fixed parent="go2_payload" child="dock_rails" xyz="-.32003054 0 .0754998"/>
     <link name="compute_base"><xacro:payload_visual mesh="compute_base" rgba=".26275 .54118 .76471 1"/></link>
     <xacro:payload_fixed parent="dock_rails" child="compute_base" xyz="0 0 .01"/>
+    <xacro:payload_probe name="gas_left" mesh="Gas_Left" seat_y=".0805" site_y=".1695" site_z=".34116003"/>
+    <xacro:payload_probe name="wind" mesh="Wind_Sensor" seat_y="0" site_y="0" site_z=".34115904"/>
+    <xacro:payload_probe name="gas_right" mesh="Gas_Right" seat_y="-.0805" site_y="-.1695" site_z=".34116003"/>
     <link name="mid360">
       <xacro:payload_visual mesh="mid360_window" rgba=".15686 .20000 .23529 1"/>
       <xacro:payload_visual mesh="mid360_housing" rgba=".45098 .50980 .54118 1"/>

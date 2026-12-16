@@ -1,5 +1,24 @@
 # ROS 接口与上层接入
 
+## 气体和风速风向
+
+启用 `environment_sensors:=true` 后，仿真器用同一物理步的三个 MJCF 站点生成两条位姿消息。独立进程 `/gas_sensor` 和 `/wind_sensor` 异步查询 F4，物理线程无需等待服务。两节点都使用仿真时钟，无需定位或导航启动。
+
+| 话题 | ROS 2 消息 | 含义 |
+| --- | --- | --- |
+| `/gas/left` | `olfaction_msgs/msg/GasSensor` | 坐标系 `gas_left`，`raw` 为左探头各气体浓度之和 |
+| `/gas/right` | `olfaction_msgs/msg/GasSensor` | 坐标系 `gas_right`，`raw` 为右探头各气体浓度之和 |
+| `/wind` | `olfaction_msgs/msg/Anemometer` | 坐标系 `wind`，`wind_speed` 为水平相对风速（m/s），`wind_direction` 为来风角（rad） |
+| `/go2_mujoco_sim/gas_poses` | `geometry_msgs/msg/PoseArray` | 仿真内部位姿，按左、右排列，参考系 `ground_truth/odom` |
+| `/go2_mujoco_sim/wind_odom` | `nav_msgs/msg/Odometry` | 风速仪世界位姿及其在 `wind` 系下的速度，包含机身转动引起的测点运动 |
+| `/gaden_player/playback_step` | `std_msgs/msg/UInt64` | 仿真时钟回放已加载的步号，循环播放时继续递增，重置时回到起始步 |
+
+读数采用可靠传输、深度 5、2 Hz。两路气体共用一次 `/odor_value` 请求，`raw_units=3` 表示 ppm，保留原始浓度。中央风速仪每帧只查询一次 `/wind_value`。将世界系气流速度向量转到仪器坐标系，再减去仪器自身速度，得到相对流速 `(u, v, w)`。来风角为 `atan2(-v, -u)`，前方来风为 0，左侧为 +π/2，右侧为 −π/2。水平风速接近零时角度填 0，此时无有效方向。仿真采用理想仪器，未加入噪声、响应延迟或实机标定。
+
+每帧为 0.5 仿真秒，采样在帧开始后 150 ms 的首个物理步进行。5 ms 步长时相位为 150 ms，4 ms 步长时为 152 ms。`header.stamp` 取测点时间，三个话题按相同时间戳配对。播放器按帧号通知就绪，两节点分别核对步号并丢弃跨帧回复。GADEN 的服务响应本身不带时间戳，单路丢帧时应跳过不完整的一组。回放未就绪、越界、服务失联和无效读数时，相应测量停发，避免与测得 0 ppm 混淆。
+
+F4 的坐标由世界坐标加 `(93, 82, 0)` m 得到，保留测点的实际高度。场范围为 `[0,186) × [0,164) × [0,9)` m，12 m 屋顶在场外。默认由仿真器发布 `base_link` 到三个测点的静态 TF。使用外部 `robot_state_publisher` 时设置 `publish_sensor_tf:=false`。
+
 ## 单姿态兼容模式（sensor_mode:=snapshot）
 
 | 接口 | 类型 | 时序、坐标与 QoS |

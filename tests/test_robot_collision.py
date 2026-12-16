@@ -18,6 +18,7 @@ WORLD = DESCRIPTION / "worlds/flat.xml"
 FEET = ("FL", "FR", "RL", "RR")
 LEG_LINKS = tuple(f"{foot}_{link}" for foot in FEET for link in ("hip", "thigh", "calf"))
 PAYLOAD_LINKS = ("back_bracket", "lidar_camera_bracket", "mid360", "dock_rails", "compute_base")
+PROBE_MOUNTS = ("gas_left_mount", "gas_right_mount", "wind_mount")
 
 
 @pytest.fixture(scope="module", params=["stock", "assembly"])
@@ -80,6 +81,13 @@ def test_contact_filters_and_upstream_foot_parameters(profiles, upstream):
                                           getattr(upstream, "geom_" + field)[original])
     assert all(full.model.geom(i).name.startswith("col_") for i in contact_geoms(full.model, "base"))
     assert not any(sparse.model.geom(i).name.startswith("col_") for i in range(sparse.model.ngeom))
+    if mujoco.mj_name2id(full.model, mujoco.mjtObj.mjOBJ_BODY, "go2_payload") >= 0:
+        for mount in PROBE_MOUNTS:
+            assert not len(contact_geoms(sparse.model, mount))
+            # A single bounding box would fill the empty space beside the rod.
+            shapes = full.model.geom_type[contact_geoms(full.model, mount)]
+            assert set(shapes) == {mujoco.mjtGeom.mjGEOM_BOX, mujoco.mjtGeom.mjGEOM_CAPSULE,
+                                   mujoco.mjtGeom.mjGEOM_CYLINDER}
 
 
 def test_profiles_preserve_dynamics_and_hide_collision_proxies(profiles):
@@ -107,7 +115,7 @@ def test_editor_obstacles_touch_each_robot_link(profiles):
     model, data = sim.model, sim.data
     parts = ("base", *LEG_LINKS)
     if mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "go2_payload") >= 0:
-        parts += PAYLOAD_LINKS
+        parts += PAYLOAD_LINKS + PROBE_MOUNTS
     for kind in ("box", "cylinder"):
         layout = (Obstacle(kind, (2., 0.)),)
         sim.set_obstacles(layout)

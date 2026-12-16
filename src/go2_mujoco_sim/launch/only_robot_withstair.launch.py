@@ -13,6 +13,8 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
+from go2_mujoco_sim.environment_launch import environment_nodes
+
 
 class SpawnDefault(Substitution):
     """Use the Gazebo factory pose for existing worlds and the MJCF home for the stair worlds."""
@@ -96,6 +98,7 @@ def generate_launch_description():
         ('controller', 'default', 'default flat policy or terrain Go2 RL Lab policy'),
         ('use_sim_time', 'true', 'Use the published simulation clock in ROS and RViz'),
         ('gui', 'false', 'Open the MuJoCo viewer'),
+        ('environment_sensors', 'false', 'Start gas and wind nodes for the assembly in the factory worlds'),
         ('rviz', 'false', 'Open RViz with the LiDAR display'),
         ('demo_forward', 'false', 'Drive forward at 0.5 m/s for five simulated seconds'),
         ('assets', EnvironmentVariable('GO2_MUJOCO_ASSETS', default_value=''),
@@ -114,6 +117,7 @@ def generate_launch_description():
 
 
 def launch_nodes(context):
+    probes = environment_nodes(context)
     rviz_config = PathJoinSubstitution([FindPackageShare('go2_mujoco_sim'), 'config', 'go2.rviz'])
     use_sim_time = ParameterValue(LaunchConfiguration('use_sim_time'), value_type=bool)
     simulator = Node(
@@ -133,6 +137,7 @@ def launch_nodes(context):
                 'gui': ParameterValue(LaunchConfiguration('gui'), value_type=bool),
                 'demo_forward': ParameterValue(LaunchConfiguration('demo_forward'), value_type=bool),
                 'use_sim_time': use_sim_time,
+                'environment_sensors': bool(probes),
             },
         ],
     )
@@ -146,4 +151,4 @@ def launch_nodes(context):
         target_action=simulator,
         on_exit=on_simulator_exit,
     ))
-    return [stop_launch, simulator, rviz]
+    return [stop_launch, simulator, rviz, *probes]

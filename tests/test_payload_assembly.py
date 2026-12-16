@@ -25,12 +25,11 @@ def rotation(rpy):
     return matrix.reshape(3, 3)
 
 
-def ros_aperture_pose():
+def ros_fixed_pose(child):
     path = DESCRIPTION / "urdf/go2.urdf.xacro"
     tree = ET.fromstring(xacro.process_file(str(path), mappings={"assets": str(ASSETS)}).toxml())
     joints = {joint.find("child").get("link"): joint for joint in tree.findall("joint")}
     pose = np.eye(4)
-    child = "livox_frame"
     while child != "base_link":
         joint = joints[child]
         assert joint.get("type") == "fixed"
@@ -67,7 +66,51 @@ def test_payload_hierarchy_and_registered_frame(assembled):
     pose = aperture_pose(assembled)
     np.testing.assert_allclose(pose[:3, 3], [.22077845, 0, .183305], atol=5e-6)
     np.testing.assert_allclose(pose[:3, :3], rotation([0., np.pi / 6, 0.]), atol=1e-8)
-    np.testing.assert_allclose(ros_aperture_pose(), pose, atol=2e-8)
+    np.testing.assert_allclose(ros_fixed_pose("livox_frame"), pose, atol=2e-8)
+
+
+@pytest.mark.parametrize("name,seat_y,tip_y,tip_z,faces", [
+    ("gas_left", .0805, .25, .43075317, 10876),
+    ("gas_right", -.0805, -.25, .43075317, 10876),
+    ("wind", 0., 0., .43075218, 86371),
+])
+def test_sensor_mounts_keep_complete_mesh_and_align_with_urdf(assembled, name, seat_y, tip_y, tip_z, faces):
+    model, data = assembled.model, assembled.data
+    mount = name + "_mount"
+    body = model.body(mount)
+    assert body.parentid.item() == model.body("compute_base").id
+    assert model.site(name).bodyid.item() == body.id
+    assert body.jntnum.item() == 0 and body.mass.item() == 0
+    np.testing.assert_allclose(body.pos, [-.12600046, seat_y, .00400020], atol=1e-8)
+    site, base = data.site(name), data.body("base")
+    right = base.xmat.reshape(3, 3).T
+    tip = right @ (site.xpos - base.xpos)
+    np.testing.assert_allclose(tip, [-.14495582, tip_y, tip_z], atol=1e-7)
+    np.testing.assert_allclose(right @ site.xmat.reshape(3, 3), np.eye(3), atol=1e-8)
+    pose = ros_fixed_pose(name)
+    np.testing.assert_allclose(pose[:3, 3], tip, atol=1e-8)
+    np.testing.assert_allclose(pose[:3, :3], np.eye(3), atol=1e-8)
+
+    # Multi-object OBJ files can retain all vertices while losing all but the
+    # first object's faces. Check the actual triangles, including the head.
+    gid = model.geom(f"payload_{name}_visual").id
+    assert model.geom_bodyid[gid] == body.id and model.geom_group[gid] == 0
+    mesh = model.geom_dataid[gid]
+    assert model.mesh_facenum[mesh] == faces
+    assert model.mesh_texcoordnum[mesh] == 24
+    assert model.geom_matid[gid] == model.material("payload_sensor_color").id
+    start = model.mesh_faceadr[mesh]
+    indices = np.unique(model.mesh_face[start:start + faces])
+    vertices = model.mesh_vert[model.mesh_vertadr[mesh] + indices]
+    world = vertices @ data.geom_xmat[gid].reshape(3, 3).T + data.geom_xpos[gid]
+    points = (world - base.xpos) @ right.T
+    np.testing.assert_allclose(points[:, 2].min(), .08959314, atol=2e-7)
+    if name == "wind":
+        np.testing.assert_allclose(points[:, 2].max(), .43959314, atol=2e-7)
+    else:
+        head = points[points[:, 2] > .41575]
+        np.testing.assert_allclose((head.min(0) + head.max(0)) / 2, tip, atol=2e-7)
+        np.testing.assert_allclose(np.ptp(head, axis=0), [.06, .06, .03], atol=2e-7)
 
 
 def test_payload_preserves_actuation_and_stock_body_inertia(assembled):

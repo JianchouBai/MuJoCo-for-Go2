@@ -43,6 +43,9 @@ def test_extension_validates_site_and_sampling_frequency(sim):
     for invalid in (0, 0.5, 251, True):
         with pytest.raises(ValueError):
             sim.extensions.register('imu', invalid, lambda s: None)
+    for invalid in (-1, True, .5, 500_000_000):
+        with pytest.raises(ValueError, match='phase_ns'):
+            sim.extensions.register('lidar', 2, lambda s: None, phase_ns=invalid)
 
 
 def test_observed_hz_and_hits_exclude_the_first_instantaneous_sample():

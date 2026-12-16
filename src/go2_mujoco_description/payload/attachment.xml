@@ -17,6 +17,28 @@
     <body name="dock_rails" pos="-0.32003054 0 0.0754998">
       <body name="compute_base" pos="0 0 0.01">
         <geom name="payload_compute_base_visual" type="mesh" mesh="payload_compute_base" rgba="0.262745098 0.5411764706 0.7647058824 1" group="0" contype="0" conaffinity="0" mass="0" />
+        <!-- Origins at the plate undersides. Split contact shapes leave the gaps between rods open. -->
+        <body name="gas_left_mount" pos="-0.12600046 0.0805 0.00400020">
+          <geom name="payload_gas_left_visual" type="mesh" mesh="payload_gas_left" material="payload_sensor_color" group="0" contype="0" conaffinity="0" mass="0" />
+          <geom name="col_probe_left_plate" type="box" pos="0 0 .0035" size=".0445 .015 .0035" group="3" contype="2" conaffinity="1" mass="0" />
+          <geom name="col_probe_left_rod" type="capsule" fromto="0 0 .0094 0 .1695 .32376" size=".005" group="3" contype="2" conaffinity="1" mass="0" />
+          <geom name="col_probe_left_head" type="cylinder" pos="0 .1695 .34116003" size=".03 .015" group="3" contype="2" conaffinity="1" mass="0" />
+          <site name="gas_left" pos="0 .1695 .34116003" size=".002" rgba=".9 .3 .2 1" group="5" />
+        </body>
+        <body name="wind_mount" pos="-0.12600046 0 0.00400020">
+          <geom name="payload_wind_visual" type="mesh" mesh="payload_wind" material="payload_sensor_color" group="0" contype="0" conaffinity="0" mass="0" />
+          <geom name="col_probe_wind_plate" type="box" pos="0 0 .0035" size=".0445 .0605 .0035" group="3" contype="2" conaffinity="1" mass="0" />
+          <geom name="col_probe_wind_rod" type="capsule" fromto="0 0 .007 0 0 .307" size=".005" group="3" contype="2" conaffinity="1" mass="0" />
+          <geom name="col_probe_wind_head" type="cylinder" pos="0 0 .3285" size=".025 .0215" group="3" contype="2" conaffinity="1" mass="0" />
+          <site name="wind" pos="0 0 .34115904" size=".002" rgba=".1 .6 .9 1" group="5" />
+        </body>
+        <body name="gas_right_mount" pos="-0.12600046 -0.0805 0.00400020">
+          <geom name="payload_gas_right_visual" type="mesh" mesh="payload_gas_right" material="payload_sensor_color" group="0" contype="0" conaffinity="0" mass="0" />
+          <geom name="col_probe_right_plate" type="box" pos="0 0 .0035" size=".0445 .015 .0035" group="3" contype="2" conaffinity="1" mass="0" />
+          <geom name="col_probe_right_rod" type="capsule" fromto="0 0 .0094 0 -.1695 .32376" size=".005" group="3" contype="2" conaffinity="1" mass="0" />
+          <geom name="col_probe_right_head" type="cylinder" pos="0 -.1695 .34116003" size=".03 .015" group="3" contype="2" conaffinity="1" mass="0" />
+          <site name="gas_right" pos="0 -.1695 .34116003" size=".002" rgba=".9 .3 .2 1" group="5" />
+        </body>
       </body>
       <geom name="payload_dock_rails_visual" type="mesh" mesh="payload_dock_rails" rgba="0.262745098 0.3411764706 0.3725490196 1" group="0" contype="0" conaffinity="0" mass="0" />
     </body>

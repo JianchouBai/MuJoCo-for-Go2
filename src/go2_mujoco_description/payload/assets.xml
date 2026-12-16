@@ -3,6 +3,11 @@
   <mesh name="payload_back_bracket" file="assets/back_bracket.obj" />
   <mesh name="payload_lidar_camera_bracket" file="assets/lidar_camera_bracket.obj" />
   <mesh name="payload_compute_base" file="assets/compute_base.obj" />
+  <texture name="payload_sensor_palette" type="2d" file="assets/sensor_palette.png" />
+  <material name="payload_sensor_color" texture="payload_sensor_palette" />
+  <mesh name="payload_gas_left" file="assets/Gas_Left.obj" inertia="shell" />
+  <mesh name="payload_gas_right" file="assets/Gas_Right.obj" inertia="shell" />
+  <mesh name="payload_wind" file="assets/Wind_Sensor.obj" inertia="shell" />
   <mesh name="payload_mid360_window" file="assets/mid360_window.obj" />
   <mesh name="payload_mid360_housing" file="assets/mid360_housing.obj" />
   <mesh name="payload_mid360_connector" file="assets/mid360_connector.obj" />

@@ -106,6 +106,7 @@ class SimulationNode(Node):
             'sensor_seed': 0,
             'range_noise_std': 0.0,
             'publish_sensor_tf': True,
+            'environment_sensors': False,
             'publish_ground_truth_tf': False,
         }
         config = {
@@ -184,6 +185,12 @@ class SimulationNode(Node):
         )
         self._odom_publisher = self.create_publisher(Odometry, '/ground_truth/odom', 10)
         self._joint_publisher = self.create_publisher(JointState, '/joint_states', 10)
+        if config['environment_sensors'] and config['robot_model'] == 'assembly':
+            from geometry_msgs.msg import PoseArray
+            from .probes import attach_probes
+            gas = self.create_publisher(PoseArray, '~/gas_poses', 1)
+            wind = self.create_publisher(Odometry, '~/wind_odom', 1)
+            attach_probes(self._simulation, gas.publish, wind.publish)
         self._point_fields = [
             PointField(name=axis, offset=4 * index, datatype=PointField.FLOAT32, count=1)
             for index, axis in enumerate(('x', 'y', 'z'))
@@ -232,6 +239,12 @@ class SimulationNode(Node):
     def _configure_transforms(self, model, config):
         # Validate the IMU frame against the compiled sites even with an external TF owner.
         mounts = mount_transforms(model, config['imu_frame'])
+        if config.get('environment_sensors') and config['robot_model'] == 'assembly':
+            from .probes import probe_transforms
+            probes = probe_transforms(model)
+            if any(probe.child_frame_id == config['imu_frame'] for probe in probes):
+                raise ValueError('imu_frame must not alias a gas or wind sensor frame')
+            mounts.extend(probes)
         if config['publish_sensor_tf']:
             self._transforms = StaticTransformBroadcaster(self)
             self._transforms.sendTransform(mounts)

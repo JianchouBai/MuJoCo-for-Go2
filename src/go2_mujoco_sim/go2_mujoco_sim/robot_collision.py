@@ -78,6 +78,10 @@ def configure_robot_collisions(spec, profile):
         foot = body.name.removesuffix("_calf") if body.name.endswith("_calf") else ""
         has_explicit_contact = False
         for geom in contacts:
+            # The probe envelopes in attachment.xml belong to the full profile only.
+            if profile == "sparse" and geom.name.startswith("col_probe_"):
+                spec.delete(geom)
+                continue
             if profile == "full" and _old_proxy(body, geom):
                 spec.delete(geom)
                 continue

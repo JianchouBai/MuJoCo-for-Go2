@@ -95,7 +95,7 @@ def add_payload(world, include, robot_path, payload_dir, mount_xyz, mount_rpy):
 
     _apply_cad_skin(robot, payload.parent / "cad_skin")
     assets = ET.parse(payload / "assets.xml").getroot()
-    for item in assets.findall("mesh[@file]"):
+    for item in assets.findall("*[@file]"):
         item.set("file", str(payload / item.get("file")))
     robot.find("asset").extend(assets)
 

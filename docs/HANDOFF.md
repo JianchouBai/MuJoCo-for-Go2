@@ -1,5 +1,9 @@
 # 交接
 
+2026-12-15 在工厂装配模型上接入两个独立 ROS 进程 `gas_sensor`、`wind_sensor`，测量使用 `compute_base` 上的三个实际站点。GasTrace 主工作区按顺序运行 `./run_mujoco.sh spawn_group:=f4` 和 `./run_gaden.sh`。初装或切换分支需构建 `olfaction_msgs`、`gaden_player` 和 `go2_mujoco_sim`，播放器要有 `/gaden_player/playback_step`。读取接口与单位见 [ROS 接口](ROS_INTERFACES.md#气体和风速风向)。端侧策略仍使用原有 GADEN 服务查询。
+
+在 RTX 5060 Ti 上执行 `GO2_TEST_GPU=1 python -m pytest -q tests`，296 项通过。`colcon test --packages-select gaden_player` 的 3 项测试通过。使用 `factory_with_stairs`、`terrain`、`gpu_optimized` 无窗口运行，验证了等待回放、连续 18 组同时间戳数据、暂停、重置、恢复、回放离线和重新连接。重置后首组时间为 0.150 仿真秒。
+
 2026-12-09 起，部署目标为 x86_64 WSL2。清理旧部署用例后，在本机 RTX 5060 Ti 上运行 `GO2_TEST_GPU=1 python -m pytest -q tests`，198 项全部通过。
 
 安装和启动见 [README](../README.md)。2026-11-27 的 Jetson 验收目录为 `/home/bjc/WorkSpace/ws_mujoco`。本地 `main` 已快进合入 `feature/go2-sim` 的实现提交 `f2f2025`。正式目录使用独立重建的 `.venv`、通过哈希校验的基础和地形策略资产，以及在该目录构建的三个 ROS 包。

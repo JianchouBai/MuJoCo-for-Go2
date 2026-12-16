@@ -14,6 +14,7 @@
 #include "playback_clock.hpp"
 #include "source_label.hpp"
 #include "simulation_player.h"
+#include <std_msgs/msg/u_int64.hpp>
 #include <gaden_common/Visualization.hpp>
 
 int main(int argc, char** argv)
@@ -151,6 +152,7 @@ void Player::playOnSimulationClock(double framePeriod)
 {
     const PlaybackClock clock(framePeriod);
     std::optional<size_t> loadedStep;
+    auto ready = create_publisher<std_msgs::msg::UInt64>("~/playback_step", 1);
     rclcpp::WallRate rate(100);
     rclcpp::executors::SingleThreadedExecutor executor;
     executor.add_node(shared_from_this());
@@ -176,6 +178,11 @@ void Player::playOnSimulationClock(double framePeriod)
             Scene->AdvanceTimestep();
             displayCurrentGasDistribution();
             loadedStep = step;
+            // Service replies carry no timestamp. Let both sensor clients wait
+            // for the loaded simulation step, even across a seek or loop.
+            std_msgs::msg::UInt64 message;
+            message.data = step;
+            ready->publish(message);
         }
         executor.spin_some();
         rate.sleep();
