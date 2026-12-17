@@ -21,6 +21,9 @@ if(BUILD_TESTING)
   ament_target_dependencies(test_playback_clock gaden_common)
   ament_add_gtest(test_source_label test/test_source_label.cpp)
   ament_target_dependencies(test_source_label visualization_msgs)
+  ament_add_gtest(test_gas_marker test/test_gas_marker.cpp)
+  ament_target_dependencies(test_gas_marker gaden_common rclcpp visualization_msgs)
+  ament_add_gtest(test_numbered_wind_files test/test_numbered_wind_files.cpp)
 endif()
 
 install(

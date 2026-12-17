@@ -37,6 +37,10 @@ def launch_setup(context):
                         LaunchConfiguration('marker_frame'), value_type=str),
                     'source_label': ParameterValue(
                         LaunchConfiguration('source_label'), value_type=str),
+                    'thin_high_y_boundary': ParameterValue(
+                        LaunchConfiguration('thin_high_y_boundary'), value_type=bool),
+                    'max_visualization_points': ParameterValue(
+                        LaunchConfiguration('max_visualization_points'), value_type=int),
                 },
             ],
         ),
@@ -51,6 +55,12 @@ def generate_launch_description():
         DeclareLaunchArgument('playback_frame_period_s', default_value='0.0'),
         DeclareLaunchArgument('marker_frame', default_value='map'),
         DeclareLaunchArgument('source_label', default_value=''),
+        DeclareLaunchArgument(
+            'thin_high_y_boundary', default_value='true', choices=['true', 'false'],
+            description='Draw one point per occupied voxel in the last 0.4 m of F4 along +Y.'),
+        DeclareLaunchArgument(
+            'max_visualization_points', default_value='15000',
+            description='Cap the whole gas marker per frame. Use 0 for unlimited points.'),
         SetLaunchConfiguration('pkg_dir', get_package_share_directory('pmfs_env')),
         OpaqueFunction(function=launch_setup),
     ])

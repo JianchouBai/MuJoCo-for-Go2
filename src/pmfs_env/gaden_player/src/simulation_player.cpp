@@ -9,8 +9,8 @@
 
 #include "gaden/core/Assertions.hpp"
 #include "gaden/internal/MathUtils.hpp"
-#include "gaden/internal/PathUtils.hpp"
 #include "gaden/internal/Time.hpp"
+#include "numbered_wind_files.hpp"
 #include "playback_clock.hpp"
 #include "source_label.hpp"
 #include "simulation_player.h"
@@ -109,6 +109,13 @@ void Player::run()
 
     markerFrame = declare_parameter<std::string>("marker_frame", "map");
     sourceLabel = declare_parameter<std::string>("source_label", "");
+    thinHighYBoundary = declare_parameter<bool>("thin_high_y_boundary", false);
+    const auto limit = declare_parameter<int>("max_visualization_points", 0);
+    if (limit < 0)
+        throw std::invalid_argument("max_visualization_points must be nonnegative");
+    maxVisualizationPoints = static_cast<size_t>(limit);
+    sourceMarkerPub = create_publisher<visualization_msgs::msg::MarkerArray>("source_visualization", 1);
+    gasMarkerPub = create_publisher<visualization_msgs::msg::Marker>("Gas_Distribution", 1);
     const double framePeriod = declare_parameter<double>("playback_frame_period_s", 0.0);
     if (framePeriod != 0.0)
     {
@@ -184,6 +191,8 @@ void Player::playOnSimulationClock(double framePeriod)
             message.data = step;
             ready->publish(message);
         }
+        else
+            displayCurrentGasDistribution(false);
         executor.spin_some();
         rate.sleep();
     }
@@ -268,12 +277,12 @@ void Player::initSimulations()
     if (std::filesystem::exists(pathNewProjects))
     {
         GADEN_INFO("Found wind files at '{}'", pathNewProjects);
-        windFiles = gaden::paths::GetAllFilesInDirectory(pathNewProjects);
+        windFiles = gaden_player::numberedWindFiles(pathNewProjects);
     }
     else if (std::filesystem::exists(pathOldProjects))
     {
         GADEN_INFO("Found wind files at '{}'", pathOldProjects);
-        windFiles = gaden::paths::GetAllFilesInDirectory(pathOldProjects);
+        windFiles = gaden_player::numberedWindFiles(pathOldProjects);
     }
     else
     {
@@ -286,14 +295,16 @@ void Player::initSimulations()
 }
 
 // Display in RVIZ the gas distribution
-void Player::displayCurrentGasDistribution()
+void Player::displayCurrentGasDistribution(bool newFrame)
 {
-    if (!sourceMarkerPub)
-    {
-        sourceMarkerPub = create_publisher<visualization_msgs::msg::MarkerArray>("source_visualization", 1);
-        gasMarkerPub = create_publisher<visualization_msgs::msg::Marker>("Gas_Distribution", 1);
-    }
+    if (gasDemand.update(gasMarkerPub->get_subscription_count(), newFrame))
+        publishGasMarker();
+    if (sourceDemand.update(sourceMarkerPub->get_subscription_count(), newFrame))
+        publishSourceMarkers();
+}
 
+void Player::publishGasMarker()
+{
     visualization_msgs::msg::Marker gasMarker;
     {
         gasMarker.header.frame_id = markerFrame;
@@ -307,30 +318,44 @@ void Player::displayCurrentGasDistribution()
         gasMarker.scale.z = 0.035;
     }
 
-    visualization_msgs::msg::MarkerArray sourceMarkerArray;
-
+    GasMarkerSamples samples;
     const auto& simulations = Scene->GetSimulations();
-    for (int i = 0; i < simulations.size(); i++)
+    const auto colors = Scene->GetColors();
+    for (size_t i = 0; i < simulations.size(); ++i)
     {
-        gaden::PlaybackSimulation::Mode mode = As<gaden::PlaybackSimulation>(simulations[i])->GetMode();
-        size_t count = 0;
-
-        // fill the gas marker, depending on whether it's a filament list simulation or a concentration map simulation
+        const auto& sim = simulations[i];
+        const auto mode = As<gaden::PlaybackSimulation>(sim)->GetMode();
+        const auto color = GadenUtils::toRosColor(colors.at(i));
+        const auto& env = sim->config->environment;
         if (mode == gaden::PlaybackSimulation::Mode::Filaments)
         {
-            auto const& filaments = simulations[i]->GetFilaments();
-            count = FillMarkerArray(gasMarker.points, filaments);
+            samples.addFilaments(sim->GetFilaments(), env.description, thinHighYBoundary, color);
         }
         else if (mode == gaden::PlaybackSimulation::Mode::Concentration)
         {
-            count = FillMarkerArrayConcentrations(gasMarker.points, simulations[i]);
+#pragma omp parallel for
+            for (size_t cell = 0; cell < env.numCells(); ++cell)
+            {
+                const auto center = env.coordsOfCellCenter(env.indicesFrom1D(cell));
+                const auto count = std::round(sim->SampleConcentration(center) * 0.1);
+                if (count > 0)
+                {
+#pragma omp critical
+                    samples.add(center, env.description.cellSize, static_cast<size_t>(count), color);
+                }
+            }
         }
+    }
+    samples.render(gasMarker, maxVisualizationPoints, markerRandom);
+    gasMarkerPub->publish(gasMarker);
+}
 
-        // add the gas colors
-        for (size_t pointIdx = 0; pointIdx < count; pointIdx++)
-            gasMarker.colors.push_back(GadenUtils::toRosColor(Scene->GetColors().at(i)));
-
-        // source marker
+void Player::publishSourceMarkers()
+{
+    visualization_msgs::msg::MarkerArray sourceMarkerArray;
+    const auto& simulations = Scene->GetSimulations();
+    for (size_t i = 0; i < simulations.size(); ++i)
+    {
         visualization_msgs::msg::Marker sourceMarker = GadenUtils::MarkerSourcePosition(this, *simulations[i]);
         sourceMarker.header.frame_id = markerFrame;
         sourceMarker.id = i;
@@ -338,58 +363,5 @@ void Player::displayCurrentGasDistribution()
         appendSourceLabel(sourceMarkerArray, sourceMarker, sourceLabel);
     }
 
-    // Display particles
-    gasMarkerPub->publish(gasMarker);
     sourceMarkerPub->publish(sourceMarkerArray);
-}
-
-//==================================== SIM_OBJ ==============================//
-
-size_t Player::FillMarkerArray(std::vector<geometry_msgs::msg::Point>& points, std::vector<gaden::Filament> const& filaments)
-{
-    size_t count = 0;
-    for (auto it = filaments.begin(); it != filaments.end(); it++)
-    {
-        const gaden::Filament& filament = *it;
-        for (int i = 0; i < 3; i++)
-        {
-            geometry_msgs::msg::Point p; // Location of point
-            float distance = filament.sigma / 100;
-            p.x = (filament.position.x) + gaden::uniformRandom(-distance, distance);
-            p.y = (filament.position.y) + gaden::uniformRandom(-distance, distance);
-            p.z = (filament.position.z) + gaden::uniformRandom(-distance, distance);
-
-            // Add particle marker
-            points.push_back(p);
-            count++;
-        }
-    }
-    return count;
-}
-
-size_t Player::FillMarkerArrayConcentrations(std::vector<geometry_msgs::msg::Point>& points, const std::shared_ptr<gaden::Simulation> sim)
-{
-    size_t count = 0;
-    auto const& env = sim->config->environment;
-
-#pragma omp parallel for
-    for (size_t i = 0; i < env.numCells(); i++)
-    {
-        gaden::Vector3 point = env.coordsOfCellCenter(env.indicesFrom1D(i));
-        float conc = sim->SampleConcentration(point);
-        for (size_t n = 0; n < std::round(conc * 0.1); n++)
-        {
-            geometry_msgs::msg::Point p; // Location of point
-            p.x = point.x + gaden::uniformRandom(-env.description.cellSize, env.description.cellSize);
-            p.y = point.y + gaden::uniformRandom(-env.description.cellSize, env.description.cellSize);
-            p.z = point.z + gaden::uniformRandom(-env.description.cellSize, env.description.cellSize);
-
-#pragma omp critical
-            {
-                points.push_back(p);
-                count++;
-            }
-        }
-    }
-    return count;
 }

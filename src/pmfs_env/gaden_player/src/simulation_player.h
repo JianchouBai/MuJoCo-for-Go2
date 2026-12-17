@@ -8,6 +8,7 @@
 #include <gaden_msgs/srv/wind_position.hpp>
 
 #include <gaden/Scene.hpp>
+#include "gas_marker.hpp"
 
 class Player : public rclcpp::Node
 {
@@ -20,13 +21,13 @@ private:
     bool GetGasValue_srv(gaden_msgs::srv::GasPosition::Request::SharedPtr req, gaden_msgs::srv::GasPosition::Response::SharedPtr res);
     bool GetWindValue_srv(gaden_msgs::srv::WindPosition::Request::SharedPtr req, gaden_msgs::srv::WindPosition::Response::SharedPtr res);
 
-    void displayCurrentGasDistribution();
+    void displayCurrentGasDistribution(bool newFrame = true);
+    void publishGasMarker();
+    void publishSourceMarkers();
     void loadNodeParameters();
     void loadGadenProject();
     void initSimulations();
     void playOnSimulationClock(double framePeriod);
-    size_t FillMarkerArray(std::vector<geometry_msgs::msg::Point>& marker, std::vector<gaden::Filament> const& filaments);
-    size_t FillMarkerArrayConcentrations(std::vector<geometry_msgs::msg::Point>& points, const std::shared_ptr<gaden::Simulation> sim);
 
 private:
     gaden::PlaybackSceneMetadata playbackMetadata;
@@ -36,6 +37,11 @@ private:
     std::optional<gaden::EnvironmentConfigMetadata> gadenProject;
     std::string markerFrame;
     std::string sourceLabel;
+    bool thinHighYBoundary = false;
+    size_t maxVisualizationPoints = 0;
+    std::mt19937 markerRandom;
+    MarkerDemand gasDemand;
+    MarkerDemand sourceDemand;
 
     rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr sourceMarkerPub;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr gasMarkerPub;
