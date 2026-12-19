@@ -2,10 +2,12 @@ gaden_player:
   ros__parameters:
     verbose: false
     player_freq: 10.0
-    initial_iteration: 0
+    initial_iteration: $(var initial_iteration)
+    last_iteration: 1800
     num_simulators: 1
 
-    simulation_data_0: "$(var pkg_dir)/scenarios/$(var scenario)/gas_simulations/$(var simulation)"
+    simulation_data_0: "$(var pkg_dir)/scenarios/$(var scenario)/gas_simulations/$(var recording)"
+    wind_directory: "$(var pkg_dir)/scenarios/$(var scenario)/wind"
     occupancyFile: "$(var pkg_dir)/scenarios/$(var scenario)/OccupancyGrid3D.csv"
 
     allow_looping: $(var allow_looping)

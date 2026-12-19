@@ -1,8 +1,9 @@
-"""Run the MuJoCo factory robot and the recorded F4 gas and wind field."""
+"""Run the MuJoCo factory robot with a selectable recorded gas and wind field."""
 
 from launch import LaunchDescription
 from launch.actions import (
-    DeclareLaunchArgument, GroupAction, IncludeLaunchDescription, ResetLaunchConfigurations,
+    DeclareLaunchArgument, GroupAction, IncludeLaunchDescription, OpaqueFunction,
+    ResetLaunchConfigurations,
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
@@ -15,15 +16,25 @@ def include(package, filename, **arguments):
                                     launch_arguments=arguments.items())
 
 
+def isolate_player_options(context):
+    # Reset at runtime so --show-args still sees the included player's declarations.
+    # Only forward explicit overrides. All other defaults belong to pmfs_env.
+    options = ('simulation', 'initial_iteration', 'allow_looping', 'playback_frame_period_s',
+               'source_label', 'thin_high_y_boundary', 'max_visualization_points')
+    return [ResetLaunchConfigurations({
+        name: context.launch_configurations[name]
+        for name in options if name in context.launch_configurations
+    })]
+
+
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='factory',
-                              description='MuJoCo scene registered with the F4 field'),
+                              description='MuJoCo scene registered with the factory gas field'),
         GroupAction(actions=[include('go2_mujoco_sim', 'only_robot.launch.py')]),
         GroupAction(actions=[
-            ResetLaunchConfigurations(),
-            include('pmfs_env', 'gaden_player_launch.py', scenario='F', simulation='F4',
-                    use_sim_time='true', playback_frame_period_s='0.5',
-                    marker_frame='gaden_f4', source_label='F4 source'),
+            OpaqueFunction(function=isolate_player_options),
+            include('pmfs_env', 'gaden_player_launch.py', scenario='F',
+                    use_sim_time='true', marker_frame='gaden_f4'),
         ]),
     ])

@@ -11,3 +11,5 @@ __pycache__/
 *.pyc
 /MUJOCO_LOG.TXT
 /src/pmfs_env/pmfs_env/scenarios/*/gas_simulations/
+/src/pmfs_env/pmfs_env/scenarios/*/wind/
+/src/pmfs_env/pmfs_env/scenarios/F/test_288/

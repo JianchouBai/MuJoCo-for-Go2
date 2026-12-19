@@ -74,3 +74,32 @@ TEST_F(NumberedWindFiles, RejectsDirectoryWithFrameName)
     std::filesystem::create_directory(directory / "wind_iteration_0");
     EXPECT_THROW(gaden_player::numberedWindFiles(directory), std::runtime_error);
 }
+
+TEST_F(NumberedWindFiles, ExplicitWindDirectoryOverridesBothAutomaticLocations)
+{
+    const auto source = directory / "F/gas_simulations/F4";
+    const auto shared = directory / "F/wind";
+    std::filesystem::create_directories(source / "wind");
+    std::filesystem::create_directory(directory / "wind");
+    std::filesystem::create_directory(shared);
+    EXPECT_EQ(gaden_player::resolveWindDirectory(source, shared), shared);
+}
+
+TEST_F(NumberedWindFiles, InvalidExplicitWindDirectoryNeverFallsBack)
+{
+    const auto source = directory / "F/gas_simulations/F4";
+    std::filesystem::create_directories(source / "wind");
+    EXPECT_THROW(gaden_player::resolveWindDirectory(source, directory / "missing"), std::runtime_error);
+    file("regular_file");
+    EXPECT_THROW(gaden_player::resolveWindDirectory(source, directory / "regular_file"), std::runtime_error);
+}
+
+TEST_F(NumberedWindFiles, UnsetWindDirectoryPreservesProjectThenSourceLookup)
+{
+    const auto source = directory / "F/gas_simulations/F4";
+    EXPECT_THROW(gaden_player::resolveWindDirectory(source, {}), std::runtime_error);
+    std::filesystem::create_directories(source / "wind");
+    EXPECT_EQ(gaden_player::resolveWindDirectory(source, {}), source / "wind");
+    std::filesystem::create_directory(directory / "wind");
+    EXPECT_EQ(gaden_player::resolveWindDirectory(source, {}), directory / "wind");
+}

@@ -10,6 +10,27 @@
 
 namespace gaden_player
 {
+inline std::filesystem::path resolveWindDirectory(const std::filesystem::path& resultsDirectory,
+                                                  const std::filesystem::path& configured)
+{
+    if (!configured.empty())
+    {
+        if (!std::filesystem::is_directory(configured))
+            throw std::runtime_error("Invalid wind_directory: " + configured.string());
+        return configured;
+    }
+
+    // GADEN 3 projects share wind maps at the project level. Older recordings
+    // can keep a wind subdirectory alongside their gas snapshots.
+    const auto project = resultsDirectory.parent_path().parent_path().parent_path() / "wind";
+    if (std::filesystem::exists(project))
+        return project;
+    const auto local = resultsDirectory / "wind";
+    if (std::filesystem::exists(local))
+        return local;
+    throw std::runtime_error("Could not find wind files in " + project.string() + " or " + local.string());
+}
+
 // A gas snapshot stores a numeric windIndex, used directly as an array index.
 // Directory iteration (and lexical sorting: 0, 1, 10, 2) cannot define that array.
 inline std::vector<std::filesystem::path> numberedWindFiles(const std::filesystem::path& directory)

@@ -1,0 +1,3 @@
+# 第 1500 帧起的 300 步实验需要最后一帧。
+loop_from_iteration: 0
+loop_to_iteration: 1800

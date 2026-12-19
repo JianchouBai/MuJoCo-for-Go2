@@ -62,21 +62,29 @@ ros2 launch go2_mujoco_sim only_robot.launch.py world:=flat lidar:=mid360 \
 ros2 launch go2_mujoco_sim only_robot.launch.py world:=factory gui:=true
 ```
 
-工厂 F4 的气体和风场由本工作区的 `pmfs_env` 和 `gaden_player` 提供。首次部署时，先将本地 F4 回放数据放到 `src/pmfs_env/pmfs_env/scenarios/F/gas_simulations/F4/`，其中包含 `iteration_*` 和 `wind/wind_iteration_*`。这组约 5.4 GiB 的数据需要单独提供，Git 忽略此目录。然后在本工作区根目录构建并启动：
+工厂 F 的 13 个气源由 `pmfs_env` 和 `gaden_player` 回放。数据根目录为 `src/pmfs_env/pmfs_env/scenarios/F/`。Git 忽略以下三个数据目录，换机时须一起复制并保留相对软链接。
+
+- `gas_simulations/` 下的 `F4` 和 12 个 `F80_test_*` 目录各含第 0–1800 帧。
+- `wind/` 下的 `wind_iteration_0` 至 `wind_iteration_99` 与 `F/OccupancyGrid3D.csv` 由所有气源共用。旧路径 `gas_simulations/F4/wind` 指向公共风场。
+- `test_288/` 保留实验清单、起点、地图和生成配置。可在该目录执行 `sha256sum --quiet -c SHA256SUMS`，通过相对软链接校验公共数据及 12 组快照。
+
+数据就位后，在本工作区根目录构建并启动。
 
 ```bash
 source /opt/ros/humble/setup.bash
 colcon build --base-paths src --packages-up-to go2_mujoco_sim --symlink-install
 source scripts/env.sh
 source install/local_setup.bash
-ros2 launch go2_mujoco_sim robot_with_gas.launch.py gui:=true
+ros2 launch go2_mujoco_sim robot_with_gas.launch.py gui:=true environment_sensors:=true
 ```
 
-组合入口按 MuJoCo 仿真时钟每 0.5 秒推进一帧。其他终端可在相同 ROS 域内通过 `/odor_value` 和 `/wind_value` 查询指定坐标的气体浓度和风速。
+组合入口和单独的播放器都可追加 `simulation:=open_01 initial_iteration:=240`。可选 `F4`、`open_01` 至 `open_04`、`short_detour_01` 至 `short_detour_04`、`near_source_01` 至 `near_source_04`。默认值见 [gaden_player_launch.py](src/pmfs_env/pmfs_env/launch/gaden_player_launch.py)。
+
+回放从仿真时间零点的 `initial_iteration` 帧开始，按 MuJoCo 时钟每 0.5 秒推进一帧。F4 默认循环 0–1799，测试集循环 0–1800。设置 `allow_looping:=false` 后，两者都在第 1800 帧结束时退出播放器。其他终端可在相同 ROS 域内通过 `/odor_value` 和 `/wind_value` 查询指定坐标的气体浓度和风速。
 
 ### 双气体与单风速仪分开启动
 
-在 GasTrace 主工作区根目录，终端一运行 `./run_mujoco.sh spawn_group:=f4`，终端二运行 `./run_gaden.sh`。两者沿用各自终端的 ROS 域，请保持一致。F4 出生点便于观测气羽，原来的默认出生点 `home` 仍在地图中心。两个脚本可以分时启动。使用这两个脚本时只启动一个播放器，避免同时使用组合入口。
+在 GasTrace 主工作区根目录，终端一运行 `./run_gaden.sh simulation:=F4`，终端二运行 `./run_mujoco.sh spawn_group:=f4 environment_sensors:=true`。两个终端须使用同一 ROS 域。切换气源只需重启播放器，机器人位置和仿真时间会保留。要从指定帧开始，请先启动播放器再从仿真零时刻启动机器狗。分开启动时请勿同时使用组合入口。
 
 独立使用本仓库时，两个终端先在 ws_mujoco 下分别执行 `source scripts/env.sh` 和 `source install/local_setup.bash`，然后分别运行下面的命令。
 
@@ -88,7 +96,7 @@ ros2 launch pmfs_env gaden_player_launch.py scenario:=F simulation:=F4 use_sim_t
   playback_frame_period_s:=0.5 marker_frame:=gaden_f4
 ```
 
-本仓库的两个 `only_robot` 入口默认关闭环境传感器，GasTrace 的 `run_mujoco.sh` 默认开启。临时关闭可加 `environment_sensors:=false`。只有 `factory` 和 `factory_with_stairs` 的 `assembly` 模型启用这些测点。等待 F4 回放加载后，在同一 ROS 域、已加载环境的终端执行 `python tools/verify_environment_sensors.py --timeout 45`，核对三路读数、时间戳、静态外参和 0.5 m 间距。[传感器接口和风向定义](docs/ROS_INTERFACES.md#气体和风速风向)
+本仓库的两个 `only_robot` 入口默认关闭环境传感器，开启时加 `environment_sensors:=true`。只有 `factory` 和 `factory_with_stairs` 的 `assembly` 模型启用这些测点。等待回放加载后，在同一 ROS 域、已加载环境的终端执行 `python tools/verify_environment_sensors.py --timeout 45`，核对三路读数、时间戳、静态外参和 0.5 m 间距。[传感器接口和风向定义](docs/ROS_INTERFACES.md#气体和风速风向)
 
 默认 `lidar_backend:=gpu`。启动日志会显示实际计算雷达的设备。需要在 CPU 上复现原来的点云时，在同一命令末尾加 `lidar_backend:=cpu`。两种模式使用相同的扫描表、安装位姿、时间戳和 ROS 话题。
 

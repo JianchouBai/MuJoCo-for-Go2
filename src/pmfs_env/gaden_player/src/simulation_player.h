@@ -31,6 +31,7 @@ private:
 
 private:
     gaden::PlaybackSceneMetadata playbackMetadata;
+    std::optional<size_t> lastPlaybackStep;
     std::optional<gaden::Scene> Scene;
 
     std::shared_ptr<gaden::EnvironmentConfiguration> environmentConfig;

@@ -135,13 +135,17 @@ void Player::run()
 
     // load the first timestep immediately
     Scene->AdvanceTimestep();
+    size_t step = 0;
 
     while (rclcpp::ok())
     {
         if (countdown.isDone())
         {
+            if (lastPlaybackStep && step >= *lastPlaybackStep)
+                return;
             // Read Gas and Wind data from log_files
             Scene->AdvanceTimestep();
+            ++step;
 
             displayCurrentGasDistribution(); // Rviz visualization
 
@@ -167,6 +171,8 @@ void Player::playOnSimulationClock(double framePeriod)
     while (rclcpp::ok())
     {
         const size_t step = clock.step(now().nanoseconds());
+        if (lastPlaybackStep && step > *lastPlaybackStep)
+            return;
         if (!loadedStep || step != *loadedStep)
         {
             if ((!loadedStep && step != 0) || (loadedStep && step != *loadedStep + 1))
@@ -242,6 +248,15 @@ void Player::loadNodeParameters()
     playbackMetadata.loop.loop = declare_parameter<bool>("allow_looping", false);
     playbackMetadata.loop.from = declare_parameter<int>("loop_from_iteration", 1);
     playbackMetadata.loop.to = declare_parameter<int>("loop_to_iteration", 1);
+
+    // A recording can include a final snapshot beyond the default loop (F4).
+    const int last = declare_parameter<int>("last_iteration", -1);
+    if (!playbackMetadata.loop.loop && last >= 0)
+    {
+        if (initial_iteration < 0 || initial_iteration > last)
+            throw std::invalid_argument("initial_iteration must be between 0 and last_iteration");
+        lastPlaybackStep = static_cast<size_t>(last - initial_iteration);
+    }
 }
 
 void Player::loadGadenProject()
@@ -264,32 +279,11 @@ void Player::loadGadenProject()
 
 void Player::initSimulations()
 {
-    // Find the wind files
-    // We only need to find them once, since the wind is assumed to be identical for all simulation instances
-    std::filesystem::path pathOldProjects = playbackMetadata.params.at(0).resultsDirectory / "wind";                                           // in projects generated pre-3.0 the wind is in a subdirectory of gas_simulations
-    std::filesystem::path pathNewProjects = playbackMetadata.params.at(0).resultsDirectory.parent_path().parent_path().parent_path() / "wind"; // in projects generated post-3.0 the wind is in a subdirectory of the environment configuration, above gas_simulations
-    std::vector<std::filesystem::path> windFiles;
-    GADEN_INFO("Looking for wind files in:\n"
-               "\t-'{}'\n"
-               "\t-'{}'",
-               pathNewProjects, pathOldProjects);
-
-    if (std::filesystem::exists(pathNewProjects))
-    {
-        GADEN_INFO("Found wind files at '{}'", pathNewProjects);
-        windFiles = gaden_player::numberedWindFiles(pathNewProjects);
-    }
-    else if (std::filesystem::exists(pathOldProjects))
-    {
-        GADEN_INFO("Found wind files at '{}'", pathOldProjects);
-        windFiles = gaden_player::numberedWindFiles(pathOldProjects);
-    }
-    else
-    {
-        GADEN_ERROR("Could not find wind files!");
-        GADEN_TERMINATE;
-    }
-
+    // All simulations in the scene use the same wind sequence.
+    const auto windDirectory = gaden_player::resolveWindDirectory(
+        playbackMetadata.params.at(0).resultsDirectory, declare_parameter<std::string>("wind_directory", ""));
+    const auto windFiles = gaden_player::numberedWindFiles(windDirectory);
+    GADEN_INFO("Found wind files at '{}'", windDirectory);
     environmentConfig->windSequence.Initialize(windFiles, environmentConfig->environment.numCells(), {});
     Scene.emplace(playbackMetadata, environmentConfig);
 }
